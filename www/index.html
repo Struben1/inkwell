@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="paper">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover,
+maximum-scale=1">
+<meta name="theme-color" content="#fbfaf7">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Inkwell</title>
+<script>
+try{var _s=JSON.parse(localStorage.getItem('inkwell.v2'));if(_s&&_s.settings){var
+_t=_s.settings.theme;if(_t==='light')_t='paper';if(_t==='dark')_t='ink';if(['paper','sepia','mist','gr
+aphite','ink'].indexOf(_t)>-1)document.documentElement.dataset.theme=_t;}}catch(e){}
+</script>
+<style>
+/* ---------- themes ---------- */
+:root[data-theme="paper"]{
+--bg:#fbfaf7; --side:#f5f3ee; --card:#ffffff; --over:#ffffff;
+--line:#e8e5de; --line2:#d8d4ca;
+--ink:#23211c; --mut:#7d786c; --faint:#aca79b;
+--acc:#b0432c; --acc-soft:rgba(176,67,44,.08);
+--ok:#3e7d54; --warn:#a9761f; --bad:#b23b2e;
+--sel:rgba(176,67,44,.16); --scrim:rgba(35,33,28,.34);
+--thumb:#d8d4ca; --thumb-h:#b0432c;
+--toast-bg:#23211c; --toast-ink:#fbfaf7; --toast-acc:#e0937d;
+--st-outline:#64788c; --st-draft:#a9761f; --st-revised:#7d6ba8; --st-finished:#3e7d54; --
+st-published:#b0432c;
+}
+:root[data-theme="sepia"]{
+--bg:#f3ead9; --side:#ece1cb; --card:#f9f2e4; --over:#faf3e6;
+--line:#e0d3b8; --line2:#cdbd9d;
+--ink:#382e21; --mut:#7c6f58; --faint:#a89a7f;
+--acc:#9c4a26; --acc-soft:rgba(156,74,38,.1);
+--ok:#4c7a45; --warn:#9a6d1c; --bad:#a83a2a;
+--sel:rgba(156,74,38,.18); --scrim:rgba(56,46,33,.36);
+--thumb:#cdbd9d; --thumb-h:#9c4a26;
+--toast-bg:#382e21; --toast-ink:#f3ead9; --toast-acc:#dfa07f;
+--st-outline:#6f7d88; --st-draft:#9a6d1c; --st-revised:#8a6f9e; --st-finished:#4c7a45; --st-
+published:#9c4a26;
+}
+:root[data-theme="mist"]{
+--bg:#f1f1ef; --side:#e8e8e5; --card:#fafaf8; --over:#fbfbf9;
+--line:#dcdcd8; --line2:#c8c8c3;
+--ink:#232427; --mut:#6f7076; --faint:#9fa0a5;
+--acc:#4d6579; --acc-soft:rgba(77,101,121,.1);
+--ok:#3d7a58; --warn:#96702a; --bad:#a84040;
+--sel:rgba(77,101,121,.18); --scrim:rgba(35,36,39,.34);
+--thumb:#c8c8c3; --thumb-h:#4d6579;
+--toast-bg:#232427; --toast-ink:#f1f1ef; --toast-acc:#a9c0d4;
+--st-outline:#8a94a0; --st-draft:#96702a; --st-revised:#7a6f9b; --st-finished:#3d7a58; --st-
+published:#4d6579;
+}
+:root[data-theme="graphite"]{
+--bg:#1a1b1d; --side:#202124; --card:#242528; --over:#26272a;
+--line:#303136; --line2:#3d3e44;
+--ink:#e4e4e2; --mut:#9a9b9f; --faint:#6c6d72;
+--acc:#9db4c8; --acc-soft:rgba(157,180,200,.12);
+--ok:#82b18f; --warn:#cfa05a; --bad:#dd7a6a;
+--sel:rgba(157,180,200,.24); --scrim:rgba(0,0,0,.52);
+--thumb:#3d3e44; --thumb-h:#9db4c8;
+--toast-bg:#e4e4e2; --toast-ink:#1a1b1d; --toast-acc:#4d6579;
+--st-outline:#93a3b3; --st-draft:#cfa05a; --st-revised:#ab9fd0; --st-finished:#82b18f; --st-
+published:#9db4c8;
+}
+:root[data-theme="ink"]{
+--bg:#171613; --side:#1d1b18; --card:#211f1b; --over:#24221e;
+--line:#2d2a25; --line2:#3b372f;
+--ink:#e8e4dc; --mut:#9b968a; --faint:#6e6a60;
+--acc:#d98a70; --acc-soft:rgba(217,138,112,.12);
+--ok:#7fb08a; --warn:#d1a054; --bad:#e07856;
+--sel:rgba(217,138,112,.24); --scrim:rgba(0,0,0,.52);
+--thumb:#3b372f; --thumb-h:#d98a70;
+--toast-bg:#e8e4dc; --toast-ink:#171613; --toast-acc:#b0432c;
+--st-outline:#8fa3b8; --st-draft:#d1a054; --st-revised:#a99ad1; --st-finished:#7fb08a; --st-
+published:#d98a70;
+}
+:root{
+--ui:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+--serif:Charter,'Iowan Old Style','Palatino Linotype','Book Antiqua',Georgia,'Noto Serif',serif;
+--mono:ui-monospace,'SF Mono','Cascadia Mono',Consolas,'Roboto Mono',monospace;
+--wf:var(--serif); --ws:18px; --lh:1.75; --measure:70ch;
+--app-h:100dvh; --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-
+bottom,0px);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{font-family:var(--ui);background:var(--bg);color:var(--ink);font-size:14px;
+overscroll-behavior:none;touch-action:manipulation;-webkit-font-
+smoothing:antialiased;overflow:hidden}
+::selection{background:var(--sel)}
+*{scrollbar-width:thin;scrollbar-color:var(--thumb) transparent}
+*::-webkit-scrollbar{width:8px;height:8px}
+*::-webkit-scrollbar-track{background:transparent}
+*::-webkit-scrollbar-thumb{background:var(--thumb);border-radius:8px}
+*::-webkit-scrollbar-thumb:hover{background:var(--thumb-h)}
+button{font-family:var(--ui);font-
+size:inherit;color:inherit;background:none;border:none;cursor:pointer;touch-
+action:manipulation}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-
+visible{outline:1.5px solid var(--acc);outline-offset:2px}
+input,textarea,select{font-family:var(--ui);color:var(--ink)}
+.ic{flex:none;display:block}
+mark{background:var(--sel);color:inherit;border-radius:2px;padding:0 1px}
+#app{position:relative;height:100vh;height:var(--app-h,100dvh)}
+#side,#editor{position:absolute;inset:0;display:flex;flex-
+direction:column;transition:transform .26s ease,visibility 0s linear 0s}
+#side{background:var(--side)}
+#editor{background:var(--bg)}
+body[data-view="list"]
+#editor{transform:translateX(103%);visibility:hidden;transition:transform .26s
+ease,visibility 0s .26s}
+body[data-view="editor"] #side{transform:translateX(-
+14%);visibility:hidden;transition:transform .26s ease,visibility 0s .26s}
+@media(min-width:900px){
+#app{display:grid;grid-template-columns:312px minmax(0,1fr)}
+#side,#editor{position:relative;inset:auto;transform:none!important;visibility:visible!impor
+tant;transition:none}
+#side{border-right:1px solid var(--line)}
+.mobile-only{display:none!important}
+body.focus-mode #app{grid-template-columns:minmax(0,1fr)}
+body.focus-mode #side{display:none}
+}
+@media(max-width:899.98px){.desktop-only{display:none!important}}
+/* ---- sidebar ---- */
+.side-head{display:flex;align-items:center;gap:4px;padding:calc(14px + var(--sat)) 14px
+10px}
+.brand{flex:1;font-family:var(--serif);font-size:19px;font-weight:600;letter-spacing:.01em}
+.brand i{font-style:normal;color:var(--acc)}
+.ibtn{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:var(-
+-mut);transition:background .14s,color .14s}
+.ibtn:hover{background:var(--acc-soft);color:var(--ink)}
+.side-search{display:flex;align-items:center;gap:8px;margin:0 14px 10px;padding:8px
+11px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--
+faint)}
+.side-search:focus-within{border-color:var(--line2)}
+#search-input{flex:1;min-width:0;border:none;background:none;font-
+size:13.5px;color:var(--ink)}
+#search-input::placeholder{color:var(--faint)}
+#search-clear{color:var(--faint);display:none;padding:2px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:0 14px 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:5px 12px;border-radius:999px;font-size:12px;font-
+weight:600;color:var(--mut);border:1px solid var(--
+line);background:transparent;transition:all .14s}
+.chip:hover{color:var(--ink);border-color:var(--line2)}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.add{padding:5px 9px;color:var(--faint)}
+.list-tools{display:flex;align-items:center;gap:8px;padding:0 16px 7px;font-
+size:11.5px;color:var(--faint)}
+#note-count{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-
+overflow:ellipsis}
+.mini-select{border:none;background:none;color:var(--mut);font-
+size:11.5px;padding:2px;max-width:104px}
+.note-list{flex:1;overflow-y:auto;padding:0 8px calc(90px + var(--sab));min-height:0}
+.banner{display:flex;align-items:center;gap:9px;margin:0 8px 8px;padding:9px
+12px;border:1px solid var(--line);border-left:2px solid var(--warn);border-
+radius:8px;background:var(--card);font-size:12px;color:var(--mut)}
+.banner button{margin-left:auto;color:var(--acc);font-weight:700;font-size:12px;flex:none}
+.note-row{position:relative;display:flex;gap:8px;align-items:flex-start;padding:11px 10px
+11px 8px;border-radius:9px;cursor:pointer;transition:background .13s}
+.note-row:hover{background:color-mix(in srgb,var(--line) 42%,transparent)}
+.note-row.active{background:var(--card)}
+.note-
+row.active::before{content:'';position:absolute;left:0;top:10px;bottom:10px;width:2px;bor
+der-radius:2px;background:var(--acc)}
+.grip{color:var(--faint);padding:3px 1px;cursor:grab;touch-
+action:none;opacity:.65;flex:none;margin-top:1px}
+.grip:hover{color:var(--mut)}
+.nr-main{flex:1;min-width:0}
+.nr-t{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-
+overflow:ellipsis}
+.nr-s{font-size:12px;color:var(--mut);margin-top:2px;white-
+space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nr-m{font-size:11px;color:var(--faint);margin-top:3px;display:flex;align-
+items:center;gap:5px;flex-wrap:wrap}
+.nr-m .st{display:inline-flex;align-items:center;gap:4px;font-weight:700}
+.nr-m .st i{width:5px;height:5px;border-
+radius:50%;background:currentColor;display:block}
+.note-row.dragging{opacity:.5;background:var(--card)}
+.note-row.drop-above{box-shadow:inset 0 2px 0 var(--acc)}
+.note-row.drop-below{box-shadow:inset 0 -2px 0 var(--acc)}
+.empty{padding:52px 24px;text-align:center;color:var(--faint)}
+.empty p{font-size:13px;line-height:1.65;margin-bottom:16px}
+.side-foot{display:flex;align-items:center;gap:8px;padding:10px 16px calc(10px + var(--
+sab));border-top:1px solid var(--line);font-size:11.5px;color:var(--faint);cursor:pointer}
+.side-foot:hover{color:var(--mut)}
+.st-dot{width:7px;height:7px;border-radius:50%;background:var(--faint);flex:none}
+.st-dot.ok{background:var(--ok)}.st-dot.busy{background:var(--warn);animation:pulse 1s
+infinite}.st-dot.err{background:var(--bad)}
+@keyframes pulse{50%{opacity:.35}}
+#st-label{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fab{position:absolute;right:16px;bottom:calc(52px + var(--
+sab));width:50px;height:50px;border-radius:50%;background:var(--ink);color:var(--
+bg);display:grid;place-items:center;box-shadow:0 3px 14px
+rgba(0,0,0,.18);transition:transform .14s;z-index:5}
+.fab:hover{transform:translateY(-1px)}
+.fab:active{transform:scale(.95)}
+/* ---- editor ---- */
+.ed-head{display:flex;align-items:center;gap:6px;padding:calc(10px + var(--sat)) 12px
+8px;border-bottom:1px solid var(--line);transition:opacity .2s}
+#crumb{flex:1;min-width:0;font-size:12px;color:var(--faint);letter-spacing:.06em;text-
+transform:uppercase;font-weight:600;white-space:nowrap;overflow:hidden;text-
+overflow:ellipsis}
+.status-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-
+radius:999px;border:1px solid var(--line2);font-size:11px;font-weight:700;background:var(-
+-card);flex:none;transition:background .14s}
+.status-chip:hover{background:var(--acc-soft)}
+.status-chip .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.ed-scroll{flex:1;overflow-y:auto;position:relative;min-height:0}
+.ed-page{max-width:var(--measure);margin:0 auto;padding:30px 24px 70px}
+@media(min-width:900px){.ed-page{padding:48px 40px 90px}}
+#title-input{width:100%;border:none;background:none;resize:none;overflow:hidden;font-
+family:var(--wf);font-size:clamp(23px,5vw,29px);font-weight:700;line-height:1.3;color:var(-
+-ink)}
+#title-input::placeholder{color:var(--faint)}
+.ed-meta{display:flex;align-items:center;gap:14px;margin:10px 0 22px;font-
+size:11.5px;color:var(--faint);flex-wrap:wrap}
+#m-saved{display:inline-flex;align-items:center;gap:5px}
+#m-saved .dot{width:5px;height:5px;border-radius:50%;background:var(--ok)}
+#m-saved.saving .dot{background:var(--warn);animation:pulse 1s infinite}
+#m-saved.unsaved .dot{background:var(--bad)}
+#body-
+input{width:100%;border:none;background:none;resize:none;overflow:hidden;display:blo
+ck;font-family:var(--wf);font-size:var(--ws);line-height:var(--lh);color:var(--ink);min-
+height:55vh;caret-color:var(--acc)}
+#body-input::placeholder{color:var(--faint)}
+#ed-empty{position:absolute;inset:0;display:none;place-items:center;text-
+align:center;color:var(--faint)}
+#ed-empty.show{display:grid}
+#ed-empty p{font-size:13.5px;line-height:1.7;margin-bottom:16px}
+.ed-bar{display:flex;border-top:1px solid var(--line);padding:4px 8px calc(4px + var(--
+sab));transition:opacity .2s}
+.tb{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px
+2px;border-radius:8px;color:var(--faint);font-size:9.5px;font-
+weight:600;position:relative;transition:color .14s,background .14s}
+.tb:hover{color:var(--mut);background:var(--acc-soft)}
+.tb.on{color:var(--acc)}
+.tb sup{position:absolute;top:1px;right:calc(50% - 18px);font-size:9.5px;font-
+weight:800;color:var(--acc)}
+body.focus-mode .ed-head,body.focus-mode .ed-bar{opacity:0;pointer-events:none}
+body.focus-mode .ed-meta{opacity:.3}
+#focus-pill{position:fixed;right:14px;bottom:calc(14px + var(--sab));z-
+index:50;display:none;align-items:center;gap:9px;padding:7px 7px 7px 13px;border-
+radius:999px;border:1px solid var(--line2);background:var(--card);color:var(--mut);font-
+size:11.5px;font-weight:600}
+body.focus-mode #focus-pill{display:flex}
+#focus-pill button{width:26px;height:26px;border-radius:50%;display:grid;place-
+items:center;background:var(--side);color:var(--ink)}
+/* ---- buttons / fields ---- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px
+15px;border-radius:8px;font-size:13px;font-weight:600;border:1px solid var(--
+line2);background:var(--card);color:var(--ink);transition:background .14s}
+.btn:hover{background:var(--acc-soft)}
+.btn.solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.solid:hover{opacity:.9}
+.btn.ghost{border-color:transparent;background:none;color:var(--mut)}
+.btn.ghost:hover{color:var(--ink);background:var(--acc-soft)}
+.btn.danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 35%,var(--line))}
+.btn.sm{padding:6px 11px;font-size:12px}
+.btn.block{width:100%}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:10.5px;letter-spacing:.12em;text-
+transform:uppercase;font-weight:700;color:var(--faint);margin-bottom:6px}
+.field input[type=text],.field textarea,.field select{width:100%;border:1px solid var(--
+line);border-radius:8px;background:var(--card);padding:9px 12px;font-
+size:13.5px;color:var(--ink)}
+.field textarea{resize:vertical;min-height:70px;line-height:1.55;font-size:12.5px}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--
+line2);outline:none}
+.hint{font-size:11.5px;color:var(--faint);line-height:1.55;margin-top:5px}
+.switch{width:40px;height:23px;border-radius:999px;background:var(--
+line2);position:relative;flex:none;transition:background .16s}
+.switch .knob{position:absolute;top:2.5px;left:2.5px;width:18px;height:18px;border-
+radius:50%;background:var(--card);transition:transform .16s;box-shadow:0 1px 3px
+rgba(0,0,0,.2)}
+.switch.on{background:var(--acc)}
+.switch.on .knob{transform:translateX(17px)}
+.set-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid
+var(--line)}
+.set-row:last-child{border-bottom:none}
+.set-row .s-t{flex:1;min-width:0}
+.set-row .s-n{font-size:13px;font-weight:600}
+.set-row .s-d{font-size:11.5px;color:var(--faint);margin-top:2px;line-height:1.5}
+.seg{display:flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+.seg button{flex:1;padding:8px 4px;font-size:12.5px;font-weight:600;color:var(--mut)}
+.seg button.on{background:var(--ink);color:var(--bg)}
+input[type=range]{-webkit-
+appearance:none;appearance:none;width:100%;height:24px;background:none}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--line2)}
+input[type=range]::-webkit-slider-thumb{-webkit-
+appearance:none;width:17px;height:17px;border-radius:50%;background:var(--
+card);border:1.5px solid var(--acc);margin-top:-7.5px}
+input[type=range]::-moz-range-track{height:2px;background:var(--line2)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-
+radius:50%;background:var(--card);border:1.5px solid var(--acc)}
+.sec{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;font-
+weight:800;color:var(--faint);margin:22px 0 6px;display:flex;align-items:center;gap:8px}
+.sec:first-child{margin-top:0}
+.sec::after{content:'';flex:1;height:1px;background:var(--line)}
+.themes{display:grid;grid-template-columns:repeat(auto-
+fill,minmax(96px,1fr));gap:8px;margin-bottom:6px}
+.theme-card{border:1px solid var(--line);border-radius:9px;padding:9px;display:flex;flex-
+direction:column;gap:7px;align-items:flex-start;background:var(--card);transition:border-
+color .14s}
+.theme-card:hover{border-color:var(--line2)}
+.theme-card.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.theme-card .sw-row{display:flex;gap:4px}
+.theme-card .sw{width:14px;height:14px;border-radius:4px;border:1px solid
+rgba(0,0,0,.14)}
+.theme-card .t-n{font-size:11.5px;font-weight:700}
+details.sub{border:1px solid var(--line);border-radius:8px;margin-
+top:10px;background:var(--card)}
+details.sub summary{list-style:none;padding:10px 12px;font-size:12.5px;font-
+weight:600;color:var(--mut);cursor:pointer;display:flex;align-items:center;gap:8px}
+details.sub summary::-webkit-details-marker{display:none}
+details.sub summary .ic{transition:transform .15s;color:var(--faint)}
+details.sub[open] summary .ic{transform:rotate(90deg)}
+details.sub .sub-body{padding:2px 12px 12px;border-top:1px solid var(--line)}
+.code{font-family:var(--mono);font-size:11px;line-height:1.7;background:var(--
+side);border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:var(--
+mut);overflow-x:auto;white-space:pre;margin:8px 0}
+.menu-list{display:flex;flex-direction:column}
+.mi{display:flex;align-items:center;gap:12px;padding:11px 8px;border-radius:8px;font-
+size:13.5px;font-weight:500;text-align:left;transition:background .12s;width:100%}
+.mi:hover{background:var(--acc-soft)}
+.mi .ic{color:var(--mut)}
+.mi.danger,.mi.danger .ic{color:var(--bad)}
+.mi small{margin-left:auto;color:var(--faint);font-size:11px}
+.mi .tick{margin-left:auto;color:var(--acc)}
+.mi .sdot{width:8px;height:8px;border-radius:50%;flex:none}
+.mi .s-desc{display:block;font-size:11px;color:var(--faint);font-weight:400;margin-top:1px}
+.mi .s-main{flex:1;min-width:0}
+.sep{height:1px;background:var(--line);margin:7px 0}
+.folder-row{display:flex;align-items:center;gap:10px;padding:9px 6px;border-bottom:1px
+solid var(--line)}
+.folder-row:last-child{border-bottom:none}
+.folder-row .f-n{flex:1;min-width:0;font-size:13.5px;font-weight:600;white-
+space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.folder-row .f-c{font-size:11px;color:var(--faint)}
+.folder-row .ibtn{width:30px;height:30px}
+.issue{border:1px solid var(--line);border-left:2px solid var(--bad);border-
+radius:8px;background:var(--card);padding:9px 12px;margin-bottom:8px;cursor:pointer}
+.issue:hover{border-color:var(--line2)}
+.issue .i-c{font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-
+weight:800;color:var(--bad);margin-bottom:4px}
+.issue .i-s{font-family:var(--wf);font-size:13px;line-height:1.6;color:var(--mut)}
+.issue.stock{border-left-color:var(--warn)}.issue.stock .i-c{color:var(--warn)}
+.issue.filler{border-left-color:var(--acc)}.issue.filler .i-c{color:var(--acc)}
+.issue.filter{border-left-color:var(--mut)}.issue.filter .i-c{color:var(--mut)}
+.prose-cats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.pcat{padding:4px 11px;border-radius:999px;font-size:11px;font-weight:700;border:1px
+solid var(--line2);color:var(--faint)}
+.pcat.on{color:var(--ink);border-color:var(--ink)}
+.clean-state{text-align:center;padding:32px 14px;color:var(--faint);font-size:12.5px;line-
+height:1.65}
+.clean-state .ic{margin:0 auto 10px;color:var(--ok)}
+.ver-row{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-
+radius:8px;background:var(--card);padding:9px 12px;margin-bottom:8px}
+.ver-row .v-i{flex:1;min-width:0}
+.ver-row .v-t{font-size:12.5px;font-weight:600}
+.ver-row .v-m{font-size:11px;color:var(--faint);margin-top:2px}
+.ver-row .ibtn{width:30px;height:30px}
+.store-line{display:flex;align-items:center;gap:9px;padding:11px 12px;border:1px solid
+var(--line);border-radius:8px;background:var(--card);font-size:12.5px;color:var(--
+mut);margin-bottom:10px}
+.store-line b{color:var(--ink);font-weight:600}
+/* ---- sheets ---- */
+#sheet-root,#confirm-root{position:fixed;inset:0;z-index:60;display:none}
+#confirm-root{z-index:80}
+#sheet-root.open,#confirm-root.open{display:block}
+.backdrop{position:absolute;inset:0;background:var(--scrim);animation:fade .18s}
+@keyframes fade{from{opacity:0}}
+#sheet{position:absolute;left:0;right:0;bottom:0;max-height:86dvh;display:flex;flex-
+direction:column;background:var(--over);border-top:1px solid var(--line2);border-
+radius:16px 16px 0 0;box-shadow:0 -8px 40px rgba(0,0,0,.14);animation:up .24s cubic-
+bezier(.32,.72,.24,1)}
+@keyframes up{from{transform:translateY(32px);opacity:0}}
+.sheet-grip{width:34px;height:3.5px;border-radius:2px;background:var(--line2);margin:8px
+auto 0;flex:none}
+.sheet-head{display:flex;align-items:center;gap:8px;padding:11px 16px;border-bottom:1px
+solid var(--line);flex:none}
+.sheet-head h2{font-family:var(--serif);font-size:16.5px;font-weight:600;flex:1;min-
+width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet-body{overflow-y:auto;padding:15px 16px calc(18px + var(--sab));min-height:0;flex:1}
+@media(min-width:900px){
+#sheet{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-
+50%);width:min(540px,92vw);max-height:82vh;border:1px solid var(--line2);border-
+radius:12px;animation:pop .18s ease}
+@keyframes pop{from{transform:translate(-50%,-48.5%);opacity:0}}
+.sheet-grip{display:none}
+}
+#confirm-card{position:absolute;left:50%;top:50%;transform:translate(-50%,-
+50%);width:min(380px,90vw);background:var(--over);border:1px solid var(--line2);border-
+radius:12px;padding:20px;box-shadow:0 16px 50px rgba(0,0,0,.2);animation:pop .16s
+ease}
+#confirm-card h3{font-family:var(--serif);font-size:16.5px;margin-bottom:7px}
+#confirm-card p{font-size:13px;line-height:1.6;color:var(--mut);margin-bottom:16px}
+#confirm-card .row{display:flex;gap:9px;justify-content:flex-end}
+#toast-root{position:fixed;left:12px;right:12px;bottom:calc(70px + var(--sab));z-
+index:100;display:flex;flex-direction:column;gap:7px;align-items:center;pointer-
+events:none}
+@media(min-width:900px){#toast-root{left:auto;right:20px;bottom:20px;align-items:flex-
+end}}
+.toast{pointer-events:auto;display:flex;align-items:center;gap:12px;max-
+width:420px;width:100%;background:var(--toast-bg);color:var(--toast-ink);border-
+radius:9px;padding:11px 14px;font-size:12.5px;font-weight:500;box-shadow:0 6px 24px
+rgba(0,0,0,.22);animation:tin .22s ease}
+.toast .t-m{flex:1;min-width:0;line-height:1.5}
+.toast .t-a{flex:none;font-weight:800;font-size:12px;color:var(--toast-acc);padding:5px 8px}
+.toast.out{animation:tout .2s forwards}
+@keyframes tin{from{transform:translateY(10px);opacity:0}}
+@keyframes tout{to{transform:translateY(8px);opacity:0}}
+#mirror{position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre-wrap;word-
+wrap:break-word;overflow-wrap:break-word}
+#file-import,#copy-buffer{position:fixed;left:-9999px;top:0;opacity:0}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-
+duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body data-view="list">
+<div id="app">
+<aside id="side">
+<div class="side-head">
+<div class="brand">Inkwell<i>.</i></div>
+<button class="ibtn" id="theme-btn" data-action="cycle-theme" aria-label="Change
+theme"></button>
+<button class="ibtn" id="settings-btn" data-action="open-settings" aria-
+label="Settings"></button>
+</div>
+<div class="side-search">
+<span id="search-ic"></span>
+<input id="search-input" type="text" placeholder="Search notes" data-input="search"
+autocomplete="off">
+<button id="search-clear" data-action="clear-search" aria-label="Clear
+search"></button>
+</div>
+<div class="chips" id="folder-chips"></div>
+<div class="list-tools"><span id="note-count"></span>
+<select id="status-filter" class="mini-select" data-change="statusFilter" aria-
+label="Filter by status"></select>
+<select id="sort-select" class="mini-select" data-change="sort" aria-label="Sort
+notes">
+<option value="manual">Manual order</option><option value="edited">Last
+edited</option>
+<option value="created">Newest</option><option value="title">Title</option><option
+value="length">Length</option>
+</select>
+</div>
+<div class="note-list" id="note-list"></div>
+<div class="side-foot" id="storage-foot" data-action="open-settings" role="button"
+tabindex="0">
+<span class="st-dot" id="st-dot"></span><span id="st-label">App
+storage</span><span id="st-today"></span>
+</div>
+<button class="fab" id="fab" data-action="new-note" aria-label="New note"></button>
+</aside>
+<main id="editor">
+<div class="ed-head">
+<button class="ibtn mobile-only" id="back-btn" data-action="back" aria-
+label="Back"></button>
+<div id="crumb">Notes</div>
+<button class="status-chip" id="status-chip" data-action="open-status" aria-
+label="Change status"></button>
+<button class="ibtn" id="menu-btn" data-action="open-menu" aria-label="Note
+menu"></button>
+</div>
+<div class="ed-scroll" id="ed-scroll">
+<div class="ed-page" id="ed-page">
+<textarea id="title-input" rows="1" placeholder="Title" data-input="title"
+spellcheck="false" autocomplete="off"></textarea>
+<div class="ed-meta"><span id="m-words"></span><span id="m-saved"><span
+class="dot"></span><span class="st">Autosaved</span></span><span id="m-
+chars"></span></div>
+<textarea id="body-input" placeholder="Start writing…" data-input="body"
+spellcheck="true" autocapitalize="sentences" autocomplete="off"></textarea>
+</div>
+<div id="ed-empty"><div><p>Select a note,<br>or start a new one.</p><button
+class="btn solid" data-action="new-note">New note</button></div></div>
+</div>
+<div class="ed-bar">
+<button class="tb" id="tb-focus" data-action="toggle-focus"></button>
+<button class="tb" id="tb-type" data-action="toggle-typewriter"></button>
+<button class="tb" id="tb-vers" data-action="open-versions"></button>
+<button class="tb" id="tb-prose" data-action="open-prose"></button>
+<button class="tb" id="tb-share" data-action="share-note"></button>
+</div>
+</main>
+</div>
+<div id="focus-pill"><span id="fp-words"></span><button data-action="exit-focus" aria-
+label="Exit focus" id="fp-exit"></button></div>
+<div id="sheet-root"><div class="backdrop" data-action="close-layer"></div><div
+id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="confirm-root"><div class="backdrop" data-action="close-layer"></div><div
+id="confirm-card" role="alertdialog"></div></div>
+<div id="toast-root"></div>
+<div id="mirror" aria-hidden="true"></div>
+<input type="file" id="file-import" accept=".json,application/json" data-change="import">
+<textarea id="copy-buffer" aria-hidden="true"></textarea>
+<script>
+'use strict';
+/* ---------- utils ---------- */
+const $=id=>document.getElementById(id);
+const KEY='inkwell.v2', BASE='Inkwell';
+const
+esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const wc=t=>{t=(t||'').trim();return t?t.split(/\s+/).length:0};
+const fmt=n=>Number(n||0).toLocaleString('en-US');
+const isMobile=()=>!window.matchMedia('(min-width:900px)').matches;
+const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-
+'+String(d.getDate()).padStart(2,'0');
+const relTime=ts=>{const s=(Date.now()-ts)/1e3;if(s<60)return'now';if(s<3600)return
+Math.floor(s/60)+'m';if(s<86400)return Math.floor(s/3600)+'h';const
+d=Math.floor(s/86400);return d===1?'1d':d+'d'};
+const dateStr=ts=>new
+Date(ts).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+const timeHM=ts=>{const d=new Date(ts);return
+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const timers={};const
+debounce=(k,fn,ms)=>{clearTimeout(timers[k]);timers[k]=setTimeout(fn,ms)};
+const sanitize=s=>{s=String(s||'').replace(/[\\/:*?"<>|\x00-\x1f]/g,'').replace(/\s+/g,'
+').trim().replace(/^\.+/,'').slice(0,70).trim();return s||'Untitled'};
+const ICONS={
+plus:'<path d="M12 5v14M5 12h14"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+contrast:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"
+stroke="none"/>',
+sliders:'<path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1"/><circle cx="16"
+cy="6" r="2.2"/><circle cx="10" cy="12" r="2.2"/><circle cx="18" cy="18" r="2.2"/>',
+arrowL:'<path d="M19 12H5M11 18l-6-6 6-6"/>',
+dots:'<circle cx="12" cy="5" r="1.6" fill="currentColor" stroke="none"/><circle cx="12"
+cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.6"
+fill="currentColor" stroke="none"/>',
+x:'<path d="M6 6l12 12M18 6L6 18"/>',
+grip:'<circle cx="9" cy="7" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="7"
+r="1.3" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.3" fill="currentColor"
+stroke="none"/><circle cx="15" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle
+cx="9" cy="17" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="17" r="1.3"
+fill="currentColor" stroke="none"/>',
+target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.6" fill="currentColor"
+stroke="none"/>',
+type:'<path d="M5 7V5h14v2M12 5v14M9 19h6"/>',
+layers:'<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>',
+check:'<path d="M4 12.5l5 5L20 6.5"/>',
+share:'<path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v8h14v-8"/>',
+trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
+pencil:'<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/>',
+copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-
+2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+download:'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
+upload:'<path d="M12 21V9M7 14l5-5 5 5M4 3h16"/>',
+folder:'<path d="M3 6h6l2 2h10v11H3V6z"/>',
+folderPlus:'<path d="M3 6h6l2 2h10v11H3V6z"/><path d="M12 11v5M9.5 13.5h5"/>',
+file:'<path d="M6 3h8l4 4v14H6V3z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+undo:'<path d="M4 10h11a5 5 0 0 1 0 10h-3"/><path d="M8 6l-4 4 4 4"/>',
+chevR:'<path d="M9 6l6 6-6 6"/>',
+chevD:'<path d="M6 9l6 6 6-6"/>',
+alert:'<path d="M12 3L2.5 20h19L12 3z"/><path d="M12 9.5v5M12 17.4v.2"/>'};
+const icon=(n,s=19)=>'<svg class="ic" width="'+s+'" height="'+s+'" viewBox="0 0 24 24"
+fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-
+linejoin="round" aria-hidden="true">'+(ICONS[n]||'')+'</svg>';
+const STATUS={
+outline:{label:'Outline',v:'--st-outline',desc:'Beats and structure'},
+draft:{label:'Draft',v:'--st-draft',desc:'In progress'},
+revised:{label:'Revised',v:'--st-revised',desc:'Edited pass done'},
+finished:{label:'Finished',v:'--st-finished',desc:'Ready to post'},
+published:{label:'Published',v:'--st-published',desc:'Live'}
+};
+const THEMES={
+paper:{name:'Paper',sw:['#fbfaf7','#23211c','#b0432c'],bar:'#fbfaf7'},
+sepia:{name:'Sepia',sw:['#f3ead9','#382e21','#9c4a26'],bar:'#f3ead9'},
+mist:{name:'Mist',sw:['#f1f1ef','#232427','#4d6579'],bar:'#f1f1ef'},
+graphite:{name:'Graphite',sw:['#1a1b1d','#e4e4e2','#9db4c8'],bar:'#1a1b1d'},
+ink:{name:'Ink',sw:['#171613','#e8e4dc','#d98a70'],bar:'#171613'}
+};
+const THEME_ORDER=['paper','sepia','mist','graphite','ink'];
+const FONTS={
+charter:{name:'Charter / Georgia',stack:"Charter,'Iowan Old Style','Palatino
+Linotype',Georgia,'Noto Serif',serif"},
+palatino:{name:'Palatino',stack:"'Palatino Linotype','Book Antiqua',Palatino,Georgia,serif"},
+georgia:{name:'Georgia',stack:"Georgia,'Noto Serif',serif"},
+times:{name:'Times New Roman',stack:"'Times New Roman',Times,'Noto Serif',serif"},
+system:{name:'System Sans',stack:"system-ui,-apple-system,'Segoe
+UI',Roboto,Arial,sans-serif"},
+verdana:{name:'Verdana',stack:"Verdana,Geneva,Tahoma,sans-serif"},
+trebuchet:{name:'Trebuchet',stack:"'Trebuchet MS','Segoe UI',Tahoma,sans-serif"},
+mono:{name:'Monospace',stack:"ui-monospace,'SF Mono','Cascadia
+Mono',Consolas,'Roboto Mono',monospace"}
+};
+const DEF_STOCK=["a testament to","little did he know","little did she know","little did they
+know","couldn't help but","could not help but","a shiver ran down","shiver down his
+spine","shiver down her spine","sent a shiver","a mix of","a mixture of","a storm of
+emotions","a symphony of","a dance of","a tapestry of","a whirlwind of","as you
+know","remember when","breath he didn't know","breath she didn't know","a knowing
+smile","smirk played on","barely above a whisper"];
+const DEF_FILLER=["the air was thick","the air hung","heavy with anticipation","the tension
+was palpable","palpable","in that moment","at that moment","a sense of","waves of","washed
+over","washing over","a flicker of","deafening silence","the silence stretched","silence
+hung","heartbeat echoed","the world seemed to","time seemed to","electricity
+between","charged with"];
+const
+DEF_FILTER=["felt","seemed","noticed","realized","saw","heard","watched","wondered","decid
+ed","knew"];
+const CAT_LABEL={simile:'Simile',stock:'Stock phrase',filler:'Filler',filter:'Filter word'};
+/* ---------- state ---------- */
+function freshState(){
+const intro={id:uid(),folderId:null,status:'draft',title:'Welcome to
+Inkwell',createdAt:Date.now(),updatedAt:Date.now(),snapshots:[],
+body:`A quiet place to write.
+Basics
+• Tap + to create a note. Folders keep projects apart — make one from the folder button
+above the list.
+• Give each note a label: Outline, Draft, Revised, Finished, Published. Tap the label in the
+editor header to change it, and filter the list by label.
+• Everything autosaves while you type. Deleted notes can be undone for a few seconds.
+• Search looks through every note, not just titles.
+Your files
+Notes are plain text files inside an Inkwell folder of your own.
+• Android app: Documents/Inkwell — open it with any file manager.
+• Desktop browser: Settings → Storage → Connect folder, and choose where Inkwell lives.
+• Without a folder, notes stay in app storage on this device. Export a backup from Settings
+any time.
+Make it yours
+Settings holds five themes (Paper, Sepia, Mist, Graphite, Ink), eight writing fonts, text size,
+line spacing and page width. The bar under the editor has focus mode, typewriter scrolling,
+versions, and a prose check tuned to your rules.
+Delete this note whenever you're ready.`};
+return {version:2,
+settings:{theme:'paper',font:'charter',fontSize:18,lineHeight:1.75,width:70,typewriter:false,
+autosave:true,saveDelay:450,
+rules:{simile:true,stock:true,filler:true,filter:false},
+stock:[...DEF_STOCK],filler:[...DEF_FILLER],filter:[...DEF_FILTER]},
+folders:[],notes:[intro],activeNoteId:intro.id,daily:{},
+ui:{folder:'all',status:'all',sort:'manual'}};
+}
+function normalize(s){
+const d=freshState();
+s.settings=Object.assign(d.settings,s.settings||{});
+s.settings.rules=Object.assign({simile:true,stock:true,filler:true,filter:false},s.settings&&s.s
+ettings.rules);
+if(s.settings.theme==='light')s.settings.theme='paper';
+if(s.settings.theme==='dark')s.settings.theme='ink';
+if(!THEMES[s.settings.theme])s.settings.theme='paper';
+if(s.settings.font==='serif')s.settings.font='charter';
+if(s.settings.font==='sans')s.settings.font='system';
+if(!FONTS[s.settings.font])s.settings.font='charter';
+s.settings.lineHeight=Math.min(2.2,Math.max(1.3,+s.settings.lineHeight||1.75));
+s.settings.width=Math.min(88,Math.max(50,+s.settings.width||70));
+s.settings.saveDelay=[300,1000,2000].includes(+s.settings.saveDelay)?+s.settings.saveDe
+lay:450;
+s.ui=Object.assign({folder:'all',status:'all',sort:'manual'},s.ui);
+if(!STATUS[s.ui.status]&&s.ui.status!=='all')s.ui.status='all';
+s.daily=s.daily||{};
+(s.notes||[]).forEach(n=>{if(!STATUS[n.status])n.status='draft';n.snapshots=n.snapshots||[]}
+);
+return s;
+}
+let state,q='',lastWc=0,issues=[],pendingHandle=null,firstRun=false,dirty=false;
+function loadLocal(){
+try{const raw=localStorage.getItem(KEY);
+if(raw){const s=JSON.parse(raw);
+if(s&&Array.isArray(s.notes)&&Array.isArray(s.folders)){state=normalize(s);return}}
+}catch(e){}
+state=freshState();firstRun=true;saveLocal();
+}
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function
+persist(){dirty=false;saveLocal();setSaved();if(store.kind!=='local'){setSync('busy');debounc
+e('sync',syncFiles,250)}}
+function scheduleSave(){
+dirty=true;
+if(state.settings.autosave){setSaving();debounce('save',persist,state.settings.saveDelay)}
+else setUnsaved();
+}
+function flush(){clearTimeout(timers.save);persist()}
+function note(id){return state.notes.find(n=>n.id===id)||null}
+function active(){return state.activeNoteId?note(state.activeNoteId):null}
+function folderName(id){const f=state.folders.find(f=>f.id===id);return f?f.name:null}
+function todayWords(){return state.daily[dayKey()]||0}
+/* ---------- storage ---------- */
+let store={kind:'local',dir:null,label:'App storage'};
+let lastSync={meta:null,bodies:{},paths:{},folders:[]};
+let syncing=false,syncPending=false;
+const
+capFS=()=>(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Fi
+lesystem)||null;
+function setSync(s){
+const d=$('st-dot');d.className='st-dot'+(s==='ok'?' ok':s==='busy'?' busy':s==='err'?'
+err':'');
+const el=$('store-status');if(el)el.innerHTML=storeHTML();
+}
+function storeHTML(){
+const map={local:'<b>App storage</b> — notes live on this device',fs:'<b>Inkwell
+folder</b> — connected',cap:'<b>Documents/Inkwell</b> — files on device'};
+return '<span class="st-dot
+'+(store.kind==='local'?'':'ok')+'"></span><span>'+map[store.kind]+'</span>';
+}
+async function bWrite(path,text){
+if(store.kind==='fs'){const parts=path.split('/');const name=parts.pop();const d=await
+fsDir(parts.join('/'),true);
+const fh=await d.getFileHandle(name,{create:true});const w=await
+fh.createWritable();await w.write(text);await w.close()}
+else{await
+capFS().writeFile({path:BASE+'/'+path,data:text,directory:'DOCUMENTS',encoding:'utf8',rec
+ursive:true})}
+}
+async function bRead(path){
+try{
+if(store.kind==='fs'){const parts=path.split('/');const name=parts.pop();const d=await
+fsDir(parts.join('/'),false);
+const fh=await d.getFileHandle(name);const f=await fh.getFile();return await f.text()}
+const r=await
+capFS().readFile({path:BASE+'/'+path,directory:'DOCUMENTS',encoding:'utf8'});return
+r.data;
+}catch(e){return null}
+}
+async function bDel(path){
+try{
+if(store.kind==='fs'){const parts=path.split('/');const name=parts.pop();const d=await
+fsDir(parts.join('/'),false);await d.removeEntry(name)}
+else await capFS().deleteFile({path:BASE+'/'+path,directory:'DOCUMENTS'});
+}catch(e){}
+}
+async function bMkdir(path){
+try{
+if(store.kind==='fs')await fsDir(path,true);
+else await capFS().mkdir({path:BASE+'/'+path,directory:'DOCUMENTS',recursive:true});
+}catch(e){}
+}
+async function bRmdir(path){
+try{
+if(store.kind==='fs'){const parts=path.split('/');const name=parts.pop();const d=await
+fsDir(parts.join('/'),false);await d.removeEntry(name)}
+else await capFS().rmdir({path:BASE+'/'+path,directory:'DOCUMENTS'});
+}catch(e){}
+}
+async function fsDir(path,create){let d=store.dir;for(const seg of
+path.split('/').filter(Boolean))d=await d.getDirectoryHandle(seg,{create});return d}
+function folderPath(f){let n=sanitize(f.name);if(n.toLowerCase()==='library.json')n+='
+folder';return n}
+function notePath(n,used){
+const
+dir=n.folderId?folderPath(state.folders.find(f=>f.id===n.folderId)||{name:'Untitled'}):'';
+let base=sanitize(n.title||'Untitled'),name=base,key=(dir+'/'+name).toLowerCase(),i=2;
+while(used.has(key)){name=base+' '+i;key=(dir+'/'+name).toLowerCase();i++}
+used.add(key);return (dir?dir+'/':'')+name+'.md';
+}
+function metaJSON(){
+const used=new Set();
+return JSON.stringify({version:2,settings:state.settings,folders:state.folders,
+folderPaths:state.folders.map(folderPath),
+notes:state.notes.map(n=>({id:n.id,folderId:n.folderId,status:n.status,title:n.title,createdAt
+:n.createdAt,updatedAt:n.updatedAt,snapshots:n.snapshots||[],path:notePath(n,used)})),
+activeNoteId:state.activeNoteId,daily:state.daily,ui:state.ui},null,1);
+}
+async function syncFiles(){
+if(store.kind==='local')return;
+if(syncing){syncPending=true;return}
+syncing=true;
+try{
+const fPaths=state.folders.map(folderPath);
+for(const p of fPaths)await bMkdir(p);
+const used=new Set(),desired={};
+state.notes.forEach(n=>{desired[n.id]={path:notePath(n,used),body:n.body}});
+for(const id in lastSync.paths)if(!desired[id]||desired[id].path!==lastSync.paths[id])await
+bDel(lastSync.paths[id]);
+for(const n of state.notes){const d=desired[n.id];
+if(lastSync.paths[n.id]!==d.path||lastSync.bodies[n.id]!==d.body)await
+bWrite(d.path,d.body||'')}
+const meta=metaJSON();
+if(meta!==lastSync.meta){await bWrite('library.json',meta);lastSync.meta=meta}
+for(const p of lastSync.folders)if(!fPaths.includes(p))await bRmdir(p);
+lastSync.bodies={};lastSync.paths={};
+state.notes.forEach(n=>{lastSync.bodies[n.id]=n.body;lastSync.paths[n.id]=desired[n.id].p
+ath});
+lastSync.folders=fPaths;
+setSync('ok');
+}catch(e){setSync('err')}
+syncing=false;
+if(syncPending){syncPending=false;syncFiles()}
+}
+async function readFolderMeta(){
+const raw=await bRead('library.json');if(!raw)return null;
+try{const
+m=JSON.parse(raw);if(m&&Array.isArray(m.notes)&&Array.isArray(m.folders))return
+m}catch(e){}
+return null;
+}
+async function adoptFolder(meta){
+for(const n of meta.notes)n._body=(await bRead(n.path))??'';
+const folders=[...meta.folders];
+state.folders.forEach(f=>{if(!folders.some(x=>x.id===f.id))folders.push(f)});
+const
+notes=meta.notes.map(n=>({id:n.id,folderId:n.folderId||null,status:STATUS[n.status]?n.sta
+tus:'draft',title:n.title||'',body:n._body||'',createdAt:n.createdAt||Date.now(),updatedAt:n.up
+datedAt||Date.now(),snapshots:n.snapshots||[]}));
+state.notes.forEach(n=>{const ex=notes.find(x=>x.id===n.id);
+if(!ex)notes.push(n);
+else
+if(n.updatedAt>ex.updatedAt&&n.body)Object.assign(ex,{body:n.body,title:n.title,folderId:
+n.folderId,status:n.status,updatedAt:n.updatedAt})});
+notes.forEach(n=>{if(n.folderId&&!folders.some(f=>f.id===n.folderId))n.folderId=null});
+state.folders=folders;state.notes=notes;
+if(!state.activeNoteId||!note(state.activeNoteId))state.activeNoteId=(meta.activeNoteId&&
+note(meta.activeNoteId))?meta.activeNoteId:(notes[0]?notes[0].id:null);
+lastSync={meta:null,bodies:{},paths:{},folders:meta.folderPaths||[]};
+meta.notes.forEach(n=>{lastSync.paths[n.id]=n.path});
+saveLocal();renderAll();persist();
+}
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('inkwell-
+store',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.res
+ult);r.onerror=()=>rej(r.error)})}
+async function idbSet(k,v){const db=await idb();return new Promise((res,rej)=>{const
+tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=res;tx.onerror
+=()=>rej(tx.error)})}
+async function idbGet(k){const db=await idb();return new Promise((res,rej)=>{const
+rq=db.transaction('kv').objectStore('kv').get(k);rq.onsuccess=()=>res(rq.result);rq.onerror=(
+)=>rej(rq.error)})}
+async function idbDel(k){try{const db=await idb();return new Promise(res=>{const
+tx=db.transaction('kv','readwrite');tx.objectStore('kv').delete(k);tx.oncomplete=res;tx.onerro
+r=res})}catch(e){}}
+async function connectFolder(){
+if(!window.showDirectoryPicker){toast('Folder picking works in desktop Chrome or Edge.
+The Android app saves to Documents/Inkwell automatically.');return}
+try{
+const parent=await window.showDirectoryPicker({mode:'readwrite'});
+const dir=await parent.getDirectoryHandle(BASE,{create:true});
+store={kind:'fs',dir,label:'Inkwell folder'};
+await idbSet('dir',dir);pendingHandle=null;
+const meta=await readFolderMeta();
+if(meta)await
+adoptFolder(meta);else{lastSync={meta:null,bodies:{},paths:{},folders:[]};persist()}
+renderFooter();renderLayers();renderList();
+toast('Folder connected. Notes are saved as files in '+BASE+'/');
+}catch(e){}
+}
+async function reconnectFolder(){
+if(!pendingHandle)return;
+try{
+const p=await pendingHandle.requestPermission({mode:'readwrite'});
+if(p!=='granted'){toast('Permission was not granted.');return}
+store={kind:'fs',dir:pendingHandle,label:'Inkwell folder'};pendingHandle=null;
+const meta=await readFolderMeta();
+if(meta)await adoptFolder(meta);else persist();
+renderFooter();renderList();renderLayers();toast('Folder reconnected.');
+}catch(e){toast('Could not reconnect the folder.')}
+}
+async function disconnectFolder(){
+store={kind:'local',dir:null,label:'App storage'};pendingHandle=null;
+await idbDel('dir');lastSync={meta:null,bodies:{},paths:{},folders:[]};
+saveLocal();renderFooter();renderList();renderLayers();setSync('local');
+toast('Folder disconnected. Files stay where they are; notes keep saving on this device.');
+}
+async function initStorage(){
+try{
+if(capFS()){
+store={kind:'cap',dir:null,label:'Documents/Inkwell'};
+try{await capFS().requestPermissions()}catch(e){}
+await bMkdir('');
+const meta=await readFolderMeta();
+if(meta)await adoptFolder(meta);else persist();
+renderFooter();return;
+}
+if(window.showDirectoryPicker&&window.indexedDB){
+const h=await idbGet('dir').catch(()=>null);
+if(h){
+let perm='prompt';try{perm=await h.queryPermission({mode:'readwrite'})}catch(e){}
+if(perm==='granted'){store={kind:'fs',dir:h,label:'Inkwell folder'};
+const meta=await readFolderMeta();if(meta)await adoptFolder(meta);else persist();}
+else{pendingHandle=h;renderList()}
+}
+}
+}catch(e){}
+renderFooter();
+}
+/* ---------- layers / history ---------- */
+let layers=[],histDepth=0,swallow=0,pendingConfirm=null;
+function
+pushLayer(l){swallow=0;layers.push(l);histDepth++;try{history.pushState({ink:histDepth},'')
+}catch(e){}renderLayers()}
+function replaceTop(l){if(layers.length)layers[layers.length-
+1]=l;else{pushLayer(l);return}renderLayers()}
+function
+requestClose(){if(histDepth>0){try{history.back()}catch(e){layers.pop();renderLayers()}}else
+{layers.pop();renderLayers()}}
+function
+collapseToList(){layers=[];renderLayers();setView('list');if(histDepth>0){swallow=histDepth;
+histDepth=0;try{history.go(-swallow)}catch(e){swallow=0}}}
+window.addEventListener('popstate',()=>{
+if(swallow>0){swallow--;return}
+histDepth=Math.max(0,histDepth-1);
+const l=layers.pop();
+if(l&&l.kind==='editor'){setView('list');renderLayers();return}
+if(!l&&isMobile()&&view==='editor')setView('list');
+renderLayers();
+});
+function renderLayers(){
+const top=layers[layers.length-1];
+const topSheet=[...layers].reverse().find(l=>l.kind==='sheet');
+if(topSheet){
+const b=SHEETS[topSheet.type](topSheet.params||{});
+$('sheet').innerHTML='<div class="sheet-grip"></div><div class="sheet-head">'+
+(b.back?'<button class="ibtn" data-action="close-layer" aria-
+label="Back">'+icon('arrowL')+'</button>':'')+
+'<h2>'+esc(b.title)+'</h2><button class="ibtn" data-action="close-layer" aria-
+label="Close">'+icon('x')+'</button></div>'+
+'<div class="sheet-body">'+b.body+'</div>';
+$('sheet-root').classList.add('open');
+if(b.focus)requestAnimationFrame(()=>{const
+f=$(b.focus);if(f){f.focus();try{f.select()}catch(e){}}});
+}else $('sheet-root').classList.remove('open');
+if(top&&top.kind==='confirm'){pendingConfirm=top.params.onOk;
+$('confirm-
+card').innerHTML='<h3>'+esc(top.params.title)+'</h3><p>'+esc(top.params.body)+'</p><d
+iv class="row">'+
+'<button class="btn ghost" data-action="close-layer">Cancel</button>'+
+'<button class="btn '+(top.params.danger?'danger':'solid')+'" data-action="confirm-
+ok">'+esc(top.params.label||'Confirm')+'</button></div>';
+$('confirm-root').classList.add('open');
+}else{$('confirm-root').classList.remove('open');pendingConfirm=null}
+}
+function
+confirmDlg(title,body,label,onOk,danger=true){pushLayer({kind:'confirm',params:{title,bod
+y,label,onOk,danger}})}
+function
+inputDlg(title,label,value,onOk){pushLayer({kind:'sheet',type:'dialog',params:{title,label,val
+ue,onOk},focus:'dlg-input'})}
+/* ---------- toast / clipboard / download ---------- */
+function toast(msg,action=null,dur=3800){
+const root=$('toast-root');while(root.children.length>=3)root.firstChild.remove();
+const t=document.createElement('div');t.className='toast';
+t.innerHTML='<span class="t-m">'+esc(msg)+'</span>'+(action?'<button class="t-
+a">'+esc(action.label)+'</button>':'');
+if(action)t.querySelector('.t-a').addEventListener('click',()=>{kill();action.fn()});
+root.appendChild(t);
+let dead=false;const
+kill=()=>{if(dead)return;dead=true;t.classList.add('out');setTimeout(()=>t.remove(),210)};
+setTimeout(kill,dur);
+}
+async function copyText(text,ok){
+let done=false;
+try{await navigator.clipboard.writeText(text);done=true}catch(e){
+try{const b=$('copy-
+buffer');b.value=text;b.focus();b.select();done=document.execCommand('copy')}catch(e2)
+{}}
+toast(done?ok:'Copy was blocked by the browser.');
+}
+function download(name,text,mime='text/plain'){
+try{const blob=new Blob([text],{type:mime+';charset=utf-8'});const
+url=URL.createObjectURL(blob);
+const
+a=document.createElement('a');a.href=url;a.download=name;document.body.appendChil
+d(a);a.click();a.remove();
+setTimeout(()=>URL.revokeObjectURL(url),4000);toast('Saved '+name);
+}catch(e){toast('Download blocked here — use Copy backup instead.')}
+}
+/* ---------- render: list ---------- */
+let view='list';
+function setView(v){view=v;document.body.dataset.view=v;if(v==='list')renderList()}
+function visibleNotes(){
+let arr=[...state.notes];
+if(q){const
+lq=q.toLowerCase();arr=arr.filter(n=>(n.title||'').toLowerCase().includes(lq)||(n.body||'').toLo
+werCase().includes(lq))}
+else if(state.ui.folder!=='all')arr=arr.filter(n=>n.folderId===state.ui.folder);
+if(state.ui.status!=='all')arr=arr.filter(n=>n.status===state.ui.status);
+const s=state.ui.sort;
+if(s==='edited')arr.sort((a,b)=>b.updatedAt-a.updatedAt);
+else if(s==='created')arr.sort((a,b)=>b.createdAt-a.createdAt);
+else if(s==='title')arr.sort((a,b)=>(a.title||'Untitled').localeCompare(b.title||'Untitled'));
+else if(s==='length')arr.sort((a,b)=>wc(b.body)-wc(a.body));
+return arr;
+}
+function snippet(n){
+if(q){const i=(n.body||'').toLowerCase().indexOf(q.toLowerCase());
+if(i>-1){const s=Math.max(0,i-24),e=Math.min(n.body.length,i+q.length+46);
+return
+(s>0?'…':'')+esc(n.body.slice(s,i))+'<mark>'+esc(n.body.slice(i,i+q.length))+'</mark>'+esc(n.
+body.slice(i+q.length,e))+(e<n.body.length?'…':'')}}
+const line=(n.body||'').split('\n').find(l=>l.trim())||'';
+return esc(line.trim().slice(0,90))||'Empty note';
+}
+function renderChips(){
+const counts={all:state.notes.length};state.folders.forEach(f=>counts[f.id]=0);
+state.notes.forEach(n=>{if(n.folderId&&counts[n.folderId]!=null)counts[n.folderId]++});
+let h='<button class="chip'+(state.ui.folder==='all'&&!q?' on':'')+'" data-action="set-folder"
+data-id="all">All · '+counts.all+'</button>';
+state.folders.forEach(f=>{h+='<button class="chip'+(state.ui.folder===f.id&&!q?' on':'')+'"
+data-action="set-folder" data-id="'+esc(f.id)+'">'+esc(f.name)+' ·
+'+(counts[f.id]||0)+'</button>'});
+h+='<button class="chip add" data-action="open-folders" aria-label="Manage
+folders">'+icon('folderPlus',15)+'</button>';
+$('folder-chips').innerHTML=h;
+}
+function renderStatusFilter(){
+const counts={all:state.notes.length};Object.keys(STATUS).forEach(k=>counts[k]=0);
+state.notes.forEach(n=>counts[n.status]=(counts[n.status]||0)+1);
+$('status-filter').innerHTML='<option value="all">All labels · '+counts.all+'</option>'+
+Object.keys(STATUS).map(k=>'<option value="'+k+'">'+STATUS[k].label+' ·
+'+(counts[k]||0)+'</option>').join('');
+$('status-filter').value=state.ui.status;
+}
+function renderList(){
+renderChips();renderStatusFilter();
+$('sort-select').value=state.ui.sort;
+$('search-clear').style.display=q?'block':'none';
+const arr=visibleNotes();
+const words=arr.reduce((s,n)=>s+wc(n.body),0);
+$('note-count').textContent=arr.length+' note'+(arr.length===1?'':'s')+' · '+fmt(words)+'
+words';
+let h='';
+if(pendingHandle)h+='<div class="banner">'+icon('folder',15)+'<span>Your Inkwell folder
+is disconnected.</span><button data-action="reconnect-
+folder">Reconnect</button></div>';
+if(!arr.length){
+h+='<div class="empty"><p>'+(q?'Nothing matches
+“'+esc(q)+'”.':state.notes.length===0?'No notes yet.':state.ui.status!=='all'?'No notes
+labeled '+STATUS[state.ui.status].label+'.':'Nothing in this folder yet.')+'</p>'+
+(q?'<button class="btn sm" data-action="clear-search">Clear
+search</button>':state.ui.status!=='all'?'<button class="btn sm" data-action="clear-
+status">Show all labels</button>':'<button class="btn solid sm" data-action="new-
+note">New note</button>')+'</div>';
+}else{
+const drag=state.ui.sort==='manual'&&!q;
+arr.forEach(n=>{
+const fn=n.folderId?folderName(n.folderId):null,st=STATUS[n.status];
+h+='<div class="note-row'+(n.id===state.activeNoteId?' active':'')+'" data-action="open-
+note" data-id="'+esc(n.id)+'" role="button" tabindex="0">'+
+(drag?'<span class="grip" data-grip="'+esc(n.id)+'">'+icon('grip',14)+'</span>':'')+
+'<span class="nr-main"><span class="nr-t">'+esc(n.title||'Untitled')+'</span>'+
+'<span class="nr-s">'+snippet(n)+'</span>'+
+'<span class="nr-m"><span>'+relTime(n.updatedAt)+' · '+fmt(wc(n.body))+'
+w</span><span class="st"
+style="color:var('+st.v+')"><i></i>'+st.label+'</span>'+((fn&&(q||state.ui.folder==='all'))?'<s
+pan>· '+esc(fn)+'</span>':'')+'</span></span></div>';
+});
+}
+$('note-list').innerHTML=h;
+renderFooter();
+}
+function renderFooter(){
+$('st-label').textContent=store.label;
+$('st-today').textContent=fmt(todayWords())+' today';
+setSync(store.kind==='local'?'local':'ok');
+}
+/* ---------- render: editor ---------- */
+function openNote(id,opts={}){
+const n=note(id);if(!n)return;
+state.activeNoteId=id;lastWc=wc(n.body);dirty=false;
+renderEditor();
+if(isMobile()){
+const top=layers[layers.length-1];
+if(top&&top.kind==='sheet'){replaceTop({kind:'editor'});setView('editor')}
+else if(view!=='editor'){setView('editor');pushLayer({kind:'editor'})}
+else setView('editor');
+}else setView('editor');
+saveLocal();
+if(opts.focusTitle)requestAnimationFrame(()=>$('title-input').focus());
+if(opts.jump!=null)requestAnimationFrame(()=>jumpTo(opts.jump,opts.jumpEnd??opts.ju
+mp));
+}
+function renderEditor(){
+const n=active();
+$('ed-page').style.display=n?'':'none';
+$('ed-empty').classList.toggle('show',!n);
+$('menu-btn').style.visibility=n?'':'hidden';
+$('status-chip').style.display=n?'':'none';
+if(!n){$('crumb').textContent='Notes';updateMeta();updateProseBadge();return}
+$('crumb').textContent=(n.folderId?folderName(n.folderId):'Notes')+' ·
+'+dateStr(n.updatedAt);
+$('title-input').value=n.title;$('body-input').value=n.body;
+renderStatusChip();updateMeta();runLint();setSaved();
+$('ed-scroll').scrollTop=0;
+requestAnimationFrame(()=>{autosize($('title-input'));autosize($('body-
+input'));syncMirror()});
+}
+function renderStatusChip(){
+const n=active();if(!n)return;const st=STATUS[n.status],el=$('status-chip');
+el.style.color='var('+st.v+')';
+el.style.borderColor='color-mix(in srgb,var('+st.v+') 40%,var(--line))';
+el.innerHTML='<span class="dot"></span>'+st.label+' '+icon('chevD',12);
+}
+function updateMeta(){
+const n=active(),w=n?wc(n.body):0,c=n?(n.body||'').length:0;
+$('m-words').textContent=fmt(w)+' word'+(w===1?'':'s');
+$('m-chars').textContent=fmt(c)+' characters';
+$('fp-words').textContent=fmt(w)+' words';
+}
+function setSaved(){dirty=false;const el=$('m-
+saved');el.className='';el.querySelector('.st').textContent=(state.settings.autosave?'Autos
+aved':'Saved')+' · '+timeHM(Date.now())}
+function setSaving(){$('m-saved').className='saving';$('m-
+saved').querySelector('.st').textContent='Saving…'}
+function setUnsaved(){$('m-saved').className='unsaved';$('m-
+saved').querySelector('.st').textContent='Unsaved — Ctrl+S'}
+function autosize(t){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'}
+function onBody(){
+const n=active();if(!n)return;
+n.body=$('body-input').value;n.updatedAt=Date.now();
+const w=wc(n.body),d=w-lastWc;
+if(d>0){const k=dayKey();state.daily[k]=(state.daily[k]||0)+d;
+const ks=Object.keys(state.daily).sort();while(ks.length>60)delete state.daily[ks.shift()]}
+lastWc=w;
+autosize($('body-input'));updateMeta();scheduleSave();
+debounce('save-list',()=>{renderFooter();renderList()},900);
+debounce('lint',runLint,600);
+requestAnimationFrame(scrollCaret);
+}
+function syncMirror(){
+const t=$('body-input'),m=$('mirror'),cs=getComputedStyle(t);
+['fontFamily','fontSize','fontWeight','lineHeight','letterSpacing','paddingTop','paddingRight','pa
+ddingBottom','paddingLeft','borderTopWidth','borderRightWidth','borderBottomWidth','borde
+rLeftWidth'].forEach(p=>m.style[p]=cs[p]);
+m.style.boxSizing='border-box';m.style.width=t.clientWidth+'px';
+}
+function caretTop(i){const m=$('mirror');m.textContent=$('body-input').value.slice(0,i);
+const
+s=document.createElement('span');s.textContent='\u200b';m.appendChild(s);return
+s.offsetTop}
+function scrollCaret(){
+const t=$('body-input');if(document.activeElement!==t)return;
+try{const sc=$('ed-
+scroll'),y=t.offsetTop+caretTop(t.selectionStart),lh=parseFloat(getComputedStyle(t).lineHei
+ght)||30;
+if(state.settings.typewriter){const target=y-sc.clientHeight*0.42;if(Math.abs(sc.scrollTop-
+target)>lh*1.4)sc.scrollTop=Math.max(0,target)}
+else{if(y<sc.scrollTop+70)sc.scrollTop=Math.max(0,y-90);else
+if(y>sc.scrollTop+sc.clientHeight-90)sc.scrollTop=y-sc.clientHeight+150}
+}catch(e){}
+}
+function jumpTo(s,e){const t=$('body-
+input');try{t.focus({preventScroll:true})}catch(err){t.focus()}
+t.setSelectionRange(s,e);
+requestAnimationFrame(()=>{try{const sc=$('ed-
+scroll');sc.scrollTop=Math.max(0,t.offsetTop+caretTop(s)-
+sc.clientHeight*0.35)}catch(err){}})}
+/* ---------- prose check ---------- */
+function runLint(){
+issues=[];const n=active();
+if(n){
+const text=n.body||'',low=text.toLowerCase(),R=state.settings.rules;
+const push=(s,e,c,l)=>issues.push({start:s,end:e,cat:c,label:l});
+if(R.simile){let m;
+const r1=/\blike\s+(?:a|an|the|his|her|their|its|my|your|our|some)\b/gi;
+while((m=r1.exec(text)))push(m.index,m.index+m[0].length,'simile','Simile — “like …”');
+const r2=/\bas\s+(?:if|though)\b/gi;
+while((m=r2.exec(text)))push(m.index,m.index+m[0].length,'simile','Simile — “as if /
+though”')}
+const scan=(list,cat)=>list.forEach(p=>{p=p.trim().toLowerCase();if(!p)return;
+let i=0;while((i=low.indexOf(p,i))>-1){push(i,i+p.length,cat,p);i+=p.length}});
+if(R.stock){scan(state.settings.stock,'stock');let m;const r=/\b(?:as you know|remember
+when)\b/gi;
+while((m=r.exec(text)))push(m.index,m.index+m[0].length,'stock','Dialogue recap')}
+if(R.filler)scan(state.settings.filler,'filler');
+if(R.filter)state.settings.filter.forEach(w=>{w=w.trim();if(!w)return;
+const r=new RegExp('\\b'+escRe(w)+'\\b','gi');let m;
+while((m=r.exec(text)))push(m.index,m.index+m[0].length,'filter','Filter — “'+w+'”')});
+issues.sort((a,b)=>a.start-b.start||b.end-a.end);
+const merged=[];let end=-
+1;issues.forEach(i=>{if(i.start>=end){merged.push(i);end=i.end}});
+issues=merged.slice(0,250);
+}
+updateProseBadge();
+const top=layers[layers.length-1];
+if(top&&top.kind==='sheet'&&top.type==='prose'){const
+b=$('sheet').querySelector('.sheet-body');if(b)b.innerHTML=proseBody()}
+}
+function updateProseBadge(){
+const n=issues.length;
+$('tb-
+prose').innerHTML=icon('check',19)+(n?'<sup>'+n+'</sup>':'')+'<span>Prose</span>';
+$('tb-prose').classList.toggle('on',n>0);
+}
+function proseBody(){
+const n=active();if(!n)return'<div class="clean-state">Open a note first.</div>';
+const cats=Object.keys(CAT_LABEL).map(k=>{
+const c=issues.filter(i=>i.cat===k).length;
+return '<button class="pcat'+(state.settings.rules[k]?' on':'')+'" data-action="prose-
+toggle" data-cat="'+k+'" data-chip="1">'+CAT_LABEL[k]+' · '+c+'</button>'}).join('');
+const list=issues.length?issues.map(i=>{
+const s=Math.max(0,i.start-28),e=Math.min(n.body.length,i.end+34);
+const
+sn=(s>0?'…':'')+esc(n.body.slice(s,i.start))+'<mark>'+esc(n.body.slice(i.start,i.end))+'</mark
+>'+esc(n.body.slice(i.end,e))+(e<n.body.length?'…':'');
+return '<div class="issue '+i.cat+'" data-action="prose-jump" data-start="'+i.start+'" data-
+end="'+i.end+'"><div class="i-c">'+esc(i.label)+'</div><div class="i-s">'+sn.replace(/\n/g,'
+')+'</div></div>'}).join(''):
+'<div class="clean-state">'+icon('check',30)+'No issues under your active rules.</div>';
+return '<div class="prose-cats">'+cats+'</div>'+list+'<p class="hint" style="margin-
+top:8px">Tap a category to switch its rule on or off. Tap an issue to select it in the note.
+Phrase lists live in Settings.</p>';
+}
+/* ---------- sheets ---------- */
+const SHEETS={
+dialog:p=>({title:p.title,focus:'dlg-input',body:
+'<div class="field"><label>'+esc(p.label)+'</label><input type="text" id="dlg-input"
+value="'+esc(p.value||'')+'" autocomplete="off"></div>'+
+'<button class="btn solid block" data-action="dialog-ok">Save</button>'}),
+status:()=>{const n=active();if(!n)return{title:'Label',body:''};
+return{title:'Label this note',body:'<div class="menu-
+list">'+Object.keys(STATUS).map(k=>{
+const s=STATUS[k];
+return '<button class="mi" data-action="set-status" data-status="'+k+'"><span
+class="sdot" style="background:var('+s.v+')"></span>'+
+'<span class="s-main">'+s.label+'<span class="s-
+desc">'+s.desc+'</span></span>'+(n.status===k?'<span
+class="tick">'+icon('check',16)+'</span>':'')+'</button>'}).join('')+'</div>'}},
+folders:()=>({title:'Folders',focus:'nf-input',body:
+'<div style="display:flex;gap:8px;margin-bottom:12px"><input type="text" id="nf-input"
+placeholder="New folder name" autocomplete="off" style="flex:1;border:1px solid var(--
+line);border-radius:8px;background:var(--card);padding:9px 12px;font-size:13.5px">'+
+'<button class="btn solid" data-action="folder-add">Add</button></div>'+
+(state.folders.length?state.folders.map(f=>{
+const c=state.notes.filter(n=>n.folderId===f.id).length;
+return '<div class="folder-row">'+icon('folder',17)+'<span class="f-
+n">'+esc(f.name)+'</span><span class="f-c">'+c+'</span>'+
+'<button class="ibtn" data-action="folder-rename" data-id="'+esc(f.id)+'" aria-
+label="Rename">'+icon('pencil',15)+'</button>'+
+'<button class="ibtn" data-action="folder-delete" data-id="'+esc(f.id)+'" aria-
+label="Delete">'+icon('trash',15)+'</button></div>'}).join(''):
+'<div class="clean-state">'+icon('folder',28)+'No folders yet.<br>Notes without a folder
+live under All.</div>')}),
+menu:()=>{const n=active();if(!n)return{title:'Note',body:''};
+return{title:n.title||'Untitled',body:'<div class="menu-list">'+
+'<button class="mi" data-action="open-status">'+icon('contrast')+' Change
+label<small>'+STATUS[n.status].label+'</small></button>'+
+'<button class="mi" data-action="move-note">'+icon('folder')+' Move to
+folder<small>'+esc(n.folderId?folderName(n.folderId):'None')+'</small></button>'+
+'<button class="mi" data-action="duplicate-note">'+icon('copy')+' Duplicate</button>'+
+'<div class="sep"></div>'+
+'<button class="mi" data-action="save-now">'+icon('check')+' Save now<small>Ctrl/⌘
+S</small></button>'+
+'<button class="mi" data-action="snapshot-now">'+icon('layers')+' Save a
+version<small>Ctrl/⌘ ⇧ S</small></button>'+
+'<button class="mi" data-action="open-versions">'+icon('undo')+'
+Versions<small>'+(n.snapshots||[]).length+'</small></button>'+
+'<div class="sep"></div>'+
+'<button class="mi" data-action="copy-note">'+icon('copy')+' Copy text</button>'+
+'<button class="mi" data-action="share-note">'+icon('share')+' Share</button>'+
+'<button class="mi" data-action="export-note">'+icon('download')+' Export
+.md</button>'+
+'<div class="sep"></div>'+
+'<button class="mi danger" data-action="delete-note">'+icon('trash')+' Delete
+note</button></div>'}},
+move:()=>{const n=active();if(!n)return{title:'Move',body:'',back:true};
+const row=(id,name)=>'<button class="mi" data-action="move-pick" data-
+id="'+esc(id)+'">'+icon('folder')+' '+esc(name)+((n.folderId||'')===id?'<span
+class="tick">'+icon('check',16)+'</span>':'')+'</button>';
+return{title:'Move to folder',back:true,body:'<div class="menu-list">'+row('','No folder')+
+state.folders.map(f=>row(f.id,f.name)).join('')+'</div>'+
+(state.folders.length?'':'<p class="hint">No folders yet — create one from the folder
+button above the note list.</p>')}},
+versions:()=>{const n=active();if(!n)return{title:'Versions',body:''};
+const rows=(n.snapshots||[]).map(s=>'<div class="ver-row"><span class="v-i"><span
+class="v-t">'+esc(s.title||'Untitled')+'</span><br><span class="v-m">'+dateStr(s.ts)+' ·
+'+timeHM(s.ts)+' · '+fmt(s.words)+' words</span></span>'+
+'<button class="ibtn" data-action="restore-version" data-sid="'+esc(s.id)+'" aria-
+label="Restore">'+icon('undo',16)+'</button>'+
+'<button class="ibtn" data-action="delete-version" data-sid="'+esc(s.id)+'" aria-
+label="Delete">'+icon('trash',16)+'</button></div>').join('');
+return{title:'Versions',body:'<button class="btn solid block" data-action="snapshot-now"
+style="margin-bottom:12px">'+icon('layers',16)+' Save current text</button>'+
+(rows||'<div class="clean-state">'+icon('layers',28)+'No versions yet.<br>Save one
+before a risky rewrite.</div>')}},
+prose:()=>({title:'Prose check',body:proseBody()}),
+settings:()=>{const s=state.settings;
+const sw=(on,act,attrs)=>'<button class="switch'+(on?' on':'')+'" data-action="'+act+'"
+'+attrs+' role="switch" aria-checked="'+on+'"><span class="knob"></span></button>';
+const kb=Math.round(JSON.stringify(state).length/1024*10)/10;
+let storageBtns='';
+if(store.kind==='cap')storageBtns='<p class="hint">The Android app writes every note to
+Documents/'+BASE+' as plain files, plus a library.json index. Open that folder with any file
+manager.</p>';
+else if(store.kind==='fs')storageBtns='<button class="btn block" data-
+action="disconnect-folder">'+icon('x',15)+' Stop using this folder</button><p
+class="hint">Your files stay in the folder. Notes keep saving on this device as a mirror.</p>';
+else if(window.showDirectoryPicker)storageBtns='<button class="btn solid block" data-
+action="connect-folder">'+icon('folder',16)+' Connect folder</button><p class="hint">Pick
+any location — Inkwell creates its own “'+BASE+'” folder inside it and saves every note
+there as a .md file.</p>'+(pendingHandle?'<button class="btn block" data-
+action="reconnect-folder" style="margin-top:8px">'+icon('undo',15)+' Reconnect previous
+folder</button>':'');
+else storageBtns='<p class="hint">Direct folder access needs desktop Chrome or Edge.
+In the Android APK, files go to Documents/'+BASE+' automatically. Everywhere else, use
+backups below.</p>';
+return{title:'Settings',body:
+'<div class="sec">Theme</div>'+
+'<div class="themes">'+THEME_ORDER.map(k=>{const t=THEMES[k];
+return '<button class="theme-card'+(s.theme===k?' on':'')+'" data-action="set-theme"
+data-theme="'+k+'"><span class="sw-row">'+
+t.sw.map(c=>'<span class="sw"
+style="background:'+c+'"></span>').join('')+'</span><span class="t-
+n">'+t.name+'</span></button>'}).join('')+'</div>'+
+'<div class="sec">Writing</div>'+
+'<div class="field"><label>Font</label><select data-
+change="font">'+Object.keys(FONTS).map(k=>'<option value="'+k+'"'+(s.font===k?'
+selected':'')+'>'+FONTS[k].name+'</option>').join('')+'</select></div>'+
+'<div class="field"><label>Text size — <span id="size-
+val">'+s.fontSize+'px</span></label><input type="range" min="15" max="24" step="1"
+value="'+s.fontSize+'" data-input="size"></div>'+
+'<div class="field"><label>Line spacing — <span id="lh-
+val">'+s.lineHeight.toFixed(2)+'</span></label><input type="range" min="1.4" max="2.1"
+step="0.05" value="'+s.lineHeight+'" data-input="lineheight"></div>'+
+'<div class="field"><label>Page width — <span id="w-val">'+s.width+'
+characters</span></label><input type="range" min="52" max="86" step="1"
+value="'+s.width+'" data-input="width"></div>'+
+'<div class="set-row"><div class="s-t"><div class="s-n">Autosave</div><div class="s-
+d">Save while you type. When off, use Save now (Ctrl/⌘
+S).</div></div>'+sw(s.autosave,'toggle-autosave')+'</div>'+
+'<div class="set-row"><div class="s-t"><div class="s-n">Autosave pace</div><div
+class="s-d">How quickly a pause in typing is written to disk.</div></div>'+
+'<select class="mini-select" data-change="saveDelay" style="max-
+width:110px;border:1px solid var(--line);border-radius:7px;background:var(--
+card);padding:6px 8px">'+
+[[300,'Instant'],[450,'Quick'],[1000,'Relaxed'],[2000,'Calm']].map(([v,l])=>'<option
+value="'+v+'"'+(s.saveDelay===v?' selected':'')+'>'+l+'</option>').join('')+'</select></div>'+
+'<div class="set-row"><div class="s-t"><div class="s-n">Typewriter scrolling</div><div
+class="s-d">Keep the line you are writing centered.</div></div>'+sw(s.typewriter,'toggle-
+typewriter')+'</div>'+
+'<div class="sec">Prose check</div>'+
+'<div class="set-row"><div class="s-t"><div class="s-n">No similes</div><div class="s-
+d">Flags “like a”, “as if”, “as though”.</div></div>'+sw(s.rules.simile,'prose-toggle','data-
+cat="simile"')+'</div>'+
+'<div class="set-row"><div class="s-t"><div class="s-n">No stock phrases</div><div
+class="s-d">Clichés and dialogue recaps.</div></div>'+sw(s.rules.stock,'prose-
+toggle','data-cat="stock"')+'</div>'+
+'<div class="set-row"><div class="s-t"><div class="s-n">No atmospheric filler</div><div
+class="s-d">“the air was thick”, “a sense of”…</div></div>'+sw(s.rules.filler,'prose-
+toggle','data-cat="filler"')+'</div>'+
+'<div class="set-row"><div class="s-t"><div class="s-n">Flag filter words</div><div
+class="s-d">felt, seemed, noticed… (soft check)</div></div>'+sw(s.rules.filter,'prose-
+toggle','data-cat="filter"')+'</div>'+
+'<details class="sub"><summary>'+icon('chevR',14)+' Edit phrase lists</summary><div
+class="sub-body">'+
+'<div class="field" style="margin-top:10px"><label>Stock phrases — one per
+line</label><textarea data-input="stock" style="font-family:var(--mono);font-
+size:11.5px;min-height:100px">'+esc(s.stock.join('\n'))+'</textarea></div>'+
+'<div class="field"><label>Filler phrases</label><textarea data-input="filler" style="font-
+family:var(--mono);font-size:11.5px;min-
+height:80px">'+esc(s.filler.join('\n'))+'</textarea></div>'+
+'<div class="field"><label>Filter words</label><textarea data-input="filterw" style="font-
+family:var(--mono);font-size:11.5px;min-
+height:60px">'+esc(s.filter.join('\n'))+'</textarea></div>'+
+'<button class="btn ghost sm" data-action="reset-lists">'+icon('undo',14)+' Reset to
+defaults</button></div></details>'+
+'<div class="sec">Storage</div>'+
+'<div class="store-line" id="store-status">'+storeHTML()+'</div>'+storageBtns+
+'<div class="menu-list" style="margin-top:10px">'+
+'<button class="mi" data-action="export-backup">'+icon('download')+' Export backup
+(.json)<small>'+kb+' KB</small></button>'+
+'<button class="mi" data-action="copy-backup">'+icon('copy')+' Copy backup to
+clipboard</button>'+
+'<button class="mi" data-action="import-backup">'+icon('upload')+' Import
+backup<small>replaces notes</small></button>'+
+'<button class="mi" data-action="export-all">'+icon('file')+' Export all notes
+(.md)</button>'+
+'<div class="sep"></div>'+
+'<button class="mi danger" data-action="reset-app">'+icon('alert')+' Erase all
+notes</button></div>'+
+'<details class="sub"><summary>'+icon('chevR',14)+' Build the Android
+APK</summary><div class="sub-body">'+
+'<p class="hint" style="margin-top:8px">One offline file, wrapped with Capacitor. The
+Filesystem plugin gives Inkwell its own folder in Documents.</p>'+
+'<div class="code" id="apk-code">npm init -y\nnpm i @capacitor/core @capacitor/cli
+@capacitor/android @capacitor/filesystem\nnpx cap init Inkwell com.youssef.inkwell --
+web-dir=www\nmkdir www\n# save this file as www/index.html\nnpx cap add
+android\nnpx cap sync\nnpx cap open android\n# Android Studio: Build &gt; Build
+APK(s)</div>'+
+'<button class="btn sm" data-action="copy-apk">'+icon('copy',14)+' Copy
+commands</button>'+
+'<p class="hint">Android 9 and below: add<br><span style="font-family:var(--
+mono);font-size:10.5px">&lt;uses-permission
+android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+android:maxSdkVersion="28"/&gt;</span><br>to AndroidManifest.xml. Newer Android
+needs no permission.</p></div></details>'+
+'<div class="sec">About</div>'+
+'<p class="hint">Inkwell 1.2 — plain files, no account, no network.<br>Shortcuts:
+<b>Ctrl/⌘ K</b> search · <b>Ctrl/⌘ S</b> save · <b>Ctrl/⌘ ⇧ S</b> version · <b>Ctrl/⌘
+⇧ F</b> focus · <b>Esc</b> close.</p>'}}
+};
+/* ---------- actions ---------- */
+function snapshotNow(silent){
+const n=active();if(!n)return;
+n.snapshots=n.snapshots||[];
+n.snapshots.unshift({id:uid(),ts:Date.now(),title:n.title,status:n.status,body:n.body,words:
+wc(n.body)});
+if(n.snapshots.length>20)n.snapshots.length=20;
+persist();if(!silent)toast('Version saved.');
+const top=layers[layers.length-1];
+if(top&&top.kind==='sheet'&&(top.type==='versions'||top.type==='menu'))renderLayers();
+}
+const actions={
+'close-layer':()=>requestClose(),
+'confirm-ok':()=>{const cb=pendingConfirm;requestClose();if(cb)cb()},
+'back':()=>requestClose(),
+'cycle-theme':()=>{const i=THEME_ORDER.indexOf(state.settings.theme);
+state.settings.theme=THEME_ORDER[(i+1)%THEME_ORDER.length];applySettings();persis
+t();
+toast('Theme: '+THEMES[state.settings.theme].name,null,1400)},
+'set-theme':el=>{state.settings.theme=el.dataset.theme;applySettings();persist();
+document.querySelectorAll('.theme-card').forEach(c=>c.classList.toggle('on',c===el))},
+'open-settings':()=>pushLayer({kind:'sheet',type:'settings',params:{}}),
+'open-folders':()=>pushLayer({kind:'sheet',type:'folders',params:{}}),
+'open-menu':()=>pushLayer({kind:'sheet',type:'menu',params:{}}),
+'open-status':()=>pushLayer({kind:'sheet',type:'status',params:{}}),
+'set-status':el=>{const n=active();if(!n)return;
+n.status=el.dataset.status;n.updatedAt=Date.now();persist();
+renderStatusChip();renderList();requestClose();toast('Labeled
+'+STATUS[n.status].label+'.',null,1600)},
+'clear-status':()=>{state.ui.status='all';persist();renderList()},
+'open-versions':()=>pushLayer({kind:'sheet',type:'versions',params:{}}),
+'open-prose':()=>{runLint();pushLayer({kind:'sheet',type:'prose',params:{}})},
+'set-folder':el=>{state.ui.folder=el.dataset.id;q='';$('search-
+input').value='';persist();renderList()},
+'clear-search':()=>{q='';$('search-input').value='';renderList();$('search-input').focus()},
+'new-note':()=>{
+const folderId=state.ui.folder!=='all'?state.ui.folder:null;
+const status=state.ui.status!=='all'?state.ui.status:'draft';
+const
+n={id:uid(),folderId,status,title:'',body:'',createdAt:Date.now(),updatedAt:Date.now(),snaps
+hots:[]};
+state.notes.unshift(n);persist();renderList();openNote(n.id,{focusTitle:true});
+},
+'open-note':el=>openNote(el.dataset.id),
+'folder-add':()=>{const v=($('nf-input').value||'').trim();if(!v)return;
+state.folders.push({id:uid(),name:v});persist();renderList();renderLayers();
+requestAnimationFrame(()=>{const f=$('nf-input');if(f){f.value='';f.focus()}});toast('Folder
+“'+v+'” created.')},
+'folder-rename':el=>{const f=state.folders.find(x=>x.id===el.dataset.id);if(!f)return;
+inputDlg('Rename folder','Folder
+name',f.name,v=>{v=v.trim();if(!v)return;f.name=v;persist();renderList();renderLayers();rend
+erEditor()})},
+'folder-delete':el=>{const i=state.folders.findIndex(x=>x.id===el.dataset.id);if(i<0)return;
+const f=state.folders[i],count=state.notes.filter(n=>n.folderId===f.id).length;
+confirmDlg('Delete “'+f.name+'”?','The folder is removed. Its '+count+'
+note'+(count===1?'':'s')+' move to All — nothing is deleted.','Delete folder',()=>{
+const copy=clone(f);state.folders.splice(i,1);
+const
+moved=[];state.notes.forEach(n=>{if(n.folderId===f.id){n.folderId=null;moved.push(n.id)}});
+if(state.ui.folder===f.id)state.ui.folder='all';
+persist();renderList();renderLayers();renderEditor();
+toast('Folder
+deleted.',{label:'Undo',fn:()=>{state.folders.splice(Math.min(i,state.folders.length),0,copy);
+moved.forEach(id=>{const
+n=note(id);if(n)n.folderId=copy.id});persist();renderList();renderLayers();renderEditor();toas
+t('Folder restored.')}});
+})},
+'dialog-ok':()=>{const top=layers[layers.length-1];if(!top||top.type!=='dialog')return;
+const v=$('dlg-input').value;requestClose();if(top.params.onOk)top.params.onOk(v)},
+'move-note':()=>pushLayer({kind:'sheet',type:'move',params:{}}),
+'move-pick':el=>{const n=active();if(!n)return;
+n.folderId=el.dataset.id||null;n.updatedAt=Date.now();persist();requestClose();renderList()
+;renderEditor();
+toast('Moved to '+(n.folderId?folderName(n.folderId):'All')+'.')},
+'duplicate-note':()=>{const n=active();if(!n)return;
+const c=Object.assign(clone(n),{id:uid(),title:(n.title||'Untitled')+'
+copy',status:'draft',createdAt:Date.now(),updatedAt:Date.now(),snapshots:[]});
+state.notes.splice(state.notes.indexOf(n)+1,0,c);persist();requestClose();renderList();
+toast('Duplicated.',{label:'Open',fn:()=>openNote(c.id)})},
+'save-now':()=>{flush();toast('Saved.',null,1400);const top=layers[layers.length-
+1];if(top&&top.kind==='sheet')requestClose()},
+'snapshot-now':()=>snapshotNow(),
+'restore-version':el=>{const n=active();if(!n)return;
+const s=(n.snapshots||[]).find(x=>x.id===el.dataset.sid);if(!s)return;
+confirmDlg('Restore this version?','Current text is saved as a version first, so nothing is
+lost.','Restore',()=>{
+const prev=n.body,prevTitle=n.title,prevStatus=n.status;snapshotNow(true);
+n.body=s.body;n.title=s.title||n.title;n.status=STATUS[s.status]?s.status:n.status;n.update
+dAt=Date.now();lastWc=wc(s.body);
+persist();renderEditor();renderList();
+toast('Version
+restored.',{label:'Undo',fn:()=>{n.body=prev;n.title=prevTitle;n.status=prevStatus;lastWc=w
+c(prev);persist();renderEditor();renderList();toast('Undone.')}});
+},false)},
+'delete-version':el=>{const n=active();if(!n)return;
+const i=(n.snapshots||[]).findIndex(x=>x.id===el.dataset.sid);if(i<0)return;
+const copy=n.snapshots[i];n.snapshots.splice(i,1);persist();renderLayers();
+toast('Version
+deleted.',{label:'Undo',fn:()=>{n.snapshots.splice(Math.min(i,n.snapshots.length),0,copy);p
+ersist();renderLayers()}})},
+'copy-note':()=>{const n=active();if(!n)return;copyText(n.body,'Note
+copied.');requestClose()},
+'share-note':async()=>{const n=active();if(!n)return;
+if(navigator.share){try{await
+navigator.share({title:n.title||'Untitled',text:n.body})}catch(e){}}
+else copyText(n.body,'Sharing is not available here — text copied instead.');
+const top=layers[layers.length-1];if(top&&top.kind==='sheet')requestClose()},
+'export-note':()=>{const n=active();if(!n)return;
+download(sanitize(n.title||'Untitled')+'.md',n.body,'text/markdown');requestClose()},
+'delete-note':()=>{const n=active();if(!n)return;
+confirmDlg('Delete “'+(n.title||'Untitled')+'”?','The note and its '+(n.snapshots||[]).length+'
+version'+((n.snapshots||[]).length===1?'':'s')+' are removed. Undo is available for a few
+seconds.','Delete note',()=>{
+const i=state.notes.indexOf(n),copy=clone(n);
+state.notes.splice(i,1);state.activeNoteId=null;persist();collapseToList();renderEditor();
+toast('Note
+deleted.',{label:'Undo',fn:()=>{state.notes.splice(Math.min(i,state.notes.length),0,copy);per
+sist();renderList();toast('Note restored.')}});
+})},
+'prose-toggle':el=>{const k=el.dataset.cat;state.settings.rules[k]=!state.settings.rules[k];
+el.classList.toggle('on',state.settings.rules[k]);el.setAttribute('aria-
+checked',state.settings.rules[k]);
+persist();runLint()},
+'prose-jump':el=>{const
+s=+el.dataset.start,e=+el.dataset.end;requestClose();setTimeout(()=>jumpTo(s,e),80)},
+'toggle-autosave':el=>{state.settings.autosave=!state.settings.autosave;
+el.classList.toggle('on',state.settings.autosave);el.setAttribute('aria-
+checked',state.settings.autosave);
+persist();toast('Autosave '+(state.settings.autosave?'on.':'off — use Save
+now.'),null,1800)},
+'toggle-typewriter':el=>{state.settings.typewriter=!state.settings.typewriter;persist();
+$('tb-type').classList.toggle('on',state.settings.typewriter);
+if(el&&el.classList.contains('switch')){el.classList.toggle('on',state.settings.typewriter);el.se
+tAttribute('aria-checked',state.settings.typewriter)}
+toast('Typewriter scrolling '+(state.settings.typewriter?'on.':'off.'),null,1500);scrollCaret()},
+'toggle-focus':()=>{document.body.classList.add('focus-mode');$('tb-
+focus').classList.add('on');
+requestAnimationFrame(()=>{$('body-input').focus();autosize($('body-
+input'));syncMirror()})},
+'exit-focus':()=>{document.body.classList.remove('focus-mode');$('tb-
+focus').classList.remove('on');
+requestAnimationFrame(()=>{autosize($('body-input'));syncMirror()})},
+'connect-folder':()=>connectFolder(),
+'reconnect-folder':()=>reconnectFolder(),
+'disconnect-folder':()=>disconnectFolder(),
+'export-backup':()=>download('inkwell-backup-
+'+dayKey()+'.json',JSON.stringify(state,null,1),'application/json'),
+'copy-backup':()=>copyText(JSON.stringify(state),'Backup copied.'),
+'import-backup':()=>$('file-import').click(),
+'export-all':()=>{let md='';const
+groups=[[null,'Notes'],...state.folders.map(f=>[f.id,f.name])];
+groups.forEach(([fid,name])=>{const
+ns=state.notes.filter(n=>(n.folderId||null)===fid);if(!ns.length)return;
+md+='# '+name+'\n\n';ns.forEach(n=>{md+='## '+(n.title||'Untitled')+'
+['+STATUS[n.status].label+']\n\n'+n.body+'\n\n'})});
+download('inkwell-notes-'+dayKey()+'.md',md||'No notes yet.','text/markdown')},
+'reset-app':()=>confirmDlg('Erase all notes?','Every note, folder and version is removed,
+including the files in your connected folder. Settings stay. Export a backup first if
+unsure.','Erase everything',()=>{
+const
+s=freshState();s.settings=state.settings;state=s;persist();collapseToList();applySettings();re
+nderAll();toast('All notes erased.')}),
+'reset-
+lists':()=>{state.settings.stock=[...DEF_STOCK];state.settings.filler=[...DEF_FILLER];state.se
+ttings.filter=[...DEF_FILTER];
+persist();runLint();renderLayers();toast('Phrase lists reset.')},
+'copy-apk':()=>copyText($('apk-code').textContent.replace(/&gt;/g,'>'),'Commands
+copied.')
+};
+const inputs={
+title:()=>{const n=active();if(!n)return;n.title=$('title-input').value;n.updatedAt=Date.now();
+autosize($('title-input'));scheduleSave();debounce('list',renderList,700)},
+body:()=>onBody(),
+search:el=>{q=el.value.trim();debounce('search',renderList,90)},
+size:el=>{state.settings.fontSize=+el.value;const v=$('size-
+val');if(v)v.textContent=el.value+'px';
+document.documentElement.style.setProperty('--ws',el.value+'px');
+autosize($('body-input'));autosize($('title-input'));syncMirror();scheduleSave()},
+lineheight:el=>{state.settings.lineHeight=+el.value;const v=$('lh-
+val');if(v)v.textContent=(+el.value).toFixed(2);
+document.documentElement.style.setProperty('--lh',el.value);
+autosize($('body-input'));syncMirror();scheduleSave()},
+width:el=>{state.settings.width=+el.value;const v=$('w-val');if(v)v.textContent=el.value+'
+characters';
+document.documentElement.style.setProperty('--measure',el.value+'ch');
+autosize($('body-input'));syncMirror();scheduleSave()},
+stock:el=>{state.settings.stock=el.value.split('\n').map(s=>s.trim()).filter(Boolean);deboun
+ce('lint',runLint,500);scheduleSave()},
+filler:el=>{state.settings.filler=el.value.split('\n').map(s=>s.trim()).filter(Boolean);debounce(
+'lint',runLint,500);scheduleSave()},
+filterw:el=>{state.settings.filter=el.value.split('\n').map(s=>s.trim()).filter(Boolean);debounc
+e('lint',runLint,500);scheduleSave()}
+};
+const changes={
+sort:el=>{state.ui.sort=el.value;persist();renderList()},
+statusFilter:el=>{state.ui.status=el.value;persist();renderList()},
+font:el=>{state.settings.font=el.value;applySettings();persist()},
+saveDelay:el=>{state.settings.saveDelay=+el.value;persist();toast('Autosave pace
+updated.',null,1400)},
+import:el=>{const f=el.files&&el.files[0];el.value='';if(!f)return;
+const r=new FileReader();
+r.onload=()=>{try{const s=JSON.parse(r.result);
+if(!s||!Array.isArray(s.notes)||!Array.isArray(s.folders))throw 0;
+confirmDlg('Import backup?','Replace the current '+state.notes.length+'
+note'+(state.notes.length===1?'':'s')+' with '+s.notes.length+' from the
+backup?','Import',()=>{
+state=normalize(s);persist();collapseToList();applySettings();renderAll();toast('Backup
+imported.');
+},false);
+}catch(e){toast('That file is not an Inkwell backup.')}};
+r.readAsText(f)}
+};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-
+action]');if(!el)return;const fn=actions[el.dataset.action];if(fn)fn(el,e)});
+document.addEventListener('input',e=>{const el=e.target.closest('[data-
+input]');if(!el)return;const fn=inputs[el.dataset.input];if(fn)fn(el)});
+document.addEventListener('change',e=>{const el=e.target.closest('[data-
+change]');if(!el)return;const fn=changes[el.dataset.change];if(fn)fn(el)});
+document.addEventListener('keydown',e=>{
+const mod=e.ctrlKey||e.metaKey;
+if(mod&&e.key.toLowerCase()==='k'){e.preventDefault();
+if(isMobile()&&view==='editor'){requestClose();setTimeout(()=>$('search-
+input').focus(),140)}
+else $('search-input').focus()}
+else if(mod&&e.shiftKey&&e.key.toLowerCase()==='s'){e.preventDefault();snapshotNow()}
+else
+if(mod&&e.key.toLowerCase()==='s'){e.preventDefault();flush();toast('Saved.',null,1200)}
+else if(mod&&e.shiftKey&&e.key.toLowerCase()==='f'){e.preventDefault();
+document.body.classList.contains('focus-mode')?actions['exit-focus']():actions['toggle-
+focus']()}
+else if(e.key==='Escape'){
+if(layers.length)requestClose();
+else if(document.body.classList.contains('focus-mode'))actions['exit-focus']();
+else if(document.activeElement===$('search-input')&&q){q='';$('search-
+input').value='';renderList()}}
+else if(e.key==='Enter'&&e.target.id==='dlg-input'){e.preventDefault();actions['dialog-
+ok']()}
+else if(e.key==='Enter'&&e.target.id==='nf-input'){e.preventDefault();actions['folder-
+add']()}
+else if(e.key==='Enter'&&e.target.id==='title-input'){e.preventDefault();$('body-
+input').focus()}
+else if(e.key==='Enter'&&e.target.id==='search-input'){const
+a=visibleNotes();if(a.length){e.preventDefault();openNote(a[0].id)}}
+});
+['keyup','click'].forEach(ev=>$('body-
+input').addEventListener(ev,()=>requestAnimationFrame(scrollCaret)));
+/* ---------- drag reorder ---------- */
+let drag=null;
+$('note-list').addEventListener('pointerdown',e=>{
+const g=e.target.closest('[data-grip]');if(!g)return;
+const row=g.closest('.note-row');if(!row)return;
+e.preventDefault();try{g.setPointerCapture(e.pointerId)}catch(err){}
+drag={id:g.dataset.grip,row,startY:e.clientY,pid:e.pointerId,targetId:null,above:true};
+row.classList.add('dragging');row.style.pointerEvents='none';
+});
+window.addEventListener('pointermove',e=>{
+if(!drag||e.pointerId!==drag.pid)return;
+drag.row.style.transform='translateY('+(e.clientY-drag.startY)+'px)';
+const under=document.elementFromPoint(e.clientX,e.clientY);
+const over=under&&under.closest?under.closest('.note-row'):null;
+document.querySelectorAll('.note-row.drop-above,.note-row.drop-
+below').forEach(r=>r.classList.remove('drop-above','drop-below'));
+if(over&&over!==drag.row){const
+rect=over.getBoundingClientRect(),above=e.clientY<rect.top+rect.height/2;
+over.classList.add(above?'drop-above':'drop-
+below');drag.targetId=over.dataset.id;drag.above=above}
+});
+function endDrag(commit){
+if(!drag)return;const d=drag;drag=null;
+d.row.classList.remove('dragging');d.row.style.transform='';d.row.style.pointerEvents='';
+document.querySelectorAll('.note-row.drop-above,.note-row.drop-
+below').forEach(r=>r.classList.remove('drop-above','drop-below'));
+if(commit&&d.targetId){
+const from=state.notes.findIndex(n=>n.id===d.id);
+if(from>-1){const[m]=state.notes.splice(from,1);
+let to=state.notes.findIndex(n=>n.id===d.targetId);if(!d.above)to++;
+state.notes.splice(to,0,m);persist()}
+}
+renderList();
+}
+window.addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.pid)endDrag(true)});
+window.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.pid)endDrag(fal
+se)});
+/* ---------- settings apply / viewport ---------- */
+function applySettings(){
+const s=state.settings;
+document.documentElement.dataset.theme=s.theme;
+document.querySelector('meta[name=theme-color]').content=THEMES[s.theme].bar;
+document.documentElement.style.setProperty('--ws',s.fontSize+'px');
+document.documentElement.style.setProperty('--lh',s.lineHeight);
+document.documentElement.style.setProperty('--measure',s.width+'ch');
+document.documentElement.style.setProperty('--
+wf',(FONTS[s.font]||FONTS.charter).stack);
+$('theme-btn').setAttribute('aria-label','Theme: '+THEMES[s.theme].name+' — tap to
+change');
+$('theme-btn').title='Theme: '+THEMES[s.theme].name;
+$('tb-type').classList.toggle('on',s.typewriter);
+if(!dirty)setSaved();
+autosize($('body-input'));autosize($('title-input'));syncMirror();
+}
+function renderAll(){renderList();renderEditor();renderFooter()}
+function fitHeight(){
+const h=window.visualViewport?window.visualViewport.height:window.innerHeight;
+document.documentElement.style.setProperty('--app-h',h+'px');
+autosize($('body-input'));autosize($('title-input'));syncMirror();
+}
+if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>requestAni
+mationFrame(fitHeight));
+window.addEventListener('resize',()=>requestAnimationFrame(fitHeight));
+window.addEventListener('pagehide',flush);
+window.addEventListener('beforeunload',flush);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')fl
+ush()});
+/* ---------- init ---------- */
+function init(){
+loadLocal();
+$('settings-btn').innerHTML=icon('sliders');
+$('theme-btn').innerHTML=icon('contrast');
+$('search-ic').innerHTML=icon('search',16);
+$('search-clear').innerHTML=icon('x',14);
+$('back-btn').innerHTML=icon('arrowL');
+$('menu-btn').innerHTML=icon('dots');
+$('fab').innerHTML=icon('plus',22);
+$('fp-exit').innerHTML=icon('x',14);
+$('tb-focus').innerHTML=icon('target',19)+'<span>Focus</span>';
+$('tb-type').innerHTML=icon('type',19)+'<span>Center</span>';
+$('tb-vers').innerHTML=icon('layers',19)+'<span>Versions</span>';
+$('tb-share').innerHTML=icon('share',19)+'<span>Share</span>';
+applySettings();renderAll();
+if(!isMobile()&&active())setView('editor');else setView('list');
+fitHeight();
+requestAnimationFrame(()=>initStorage());
+if(firstRun)setTimeout(()=>toast('Welcome. Labels, themes and fonts are in — the base
+stays exactly as you liked it.'),500);
+}
+init();
+</script>
+</body>
+</html>
