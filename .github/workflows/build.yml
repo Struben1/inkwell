@@ -18,32 +18,16 @@ jobs:
         run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-34" "platforms;android-35" "build-tools;34.0.0" "build-tools;35.0.0"
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-      - name: Verify Filesystem plugin is installed
-        run: node -e "console.log('filesystem at', require.resolve('@capacitor/filesystem'))"
+      - name: Verify plugins present
+        run: node -e "require.resolve('@capacitor/filesystem');require.resolve('@capacitor/app');console.log('filesystem + app OK')"
       - run: npx cap init Inkwell com.youssef.inkwell --web-dir=www
       - run: npx cap add android
-      - name: Generate app icon and splash (only if assets/logo.svg exists)
+      - name: Generate icon and splash
         continue-on-error: true
         run: |
           if [ -f assets/logo.svg ]; then
             npm i -D sharp @capacitor/assets --no-audit --no-fund
-            mkdir -p assets
-            node - <<'NODE'
-            const sharp=require('sharp'),fs=require('fs');
-            const svg=fs.readFileSync('assets/logo.svg');
-            const render=(size)=>sharp(Buffer.from(svg),{density:384}).resize(size,size,{fit:'contain',background:{r:0,g:0,b:0,alpha:0}}).png();
-            const plate=(size,color)=>sharp({create:{width:size,height:size,channels:4,background:color}}).png();
-            (async()=>{
-              fs.writeFileSync('assets/icon-only.png',await render(1024).toBuffer());
-              const fg=await render(660).toBuffer();
-              fs.writeFileSync('assets/icon-foreground.png',await sharp({create:{width:1024,height:1024,channels:4,background:{r:0,g:0,b:0,alpha:0}}}).composite([{input:fg,gravity:'center'}]).png().toBuffer());
-              fs.writeFileSync('assets/icon-background.png',await plate(1024,'#fbfaf7').toBuffer());
-              const mark=await render(760).toBuffer();
-              fs.writeFileSync('assets/splash.png',await sharp({create:{width:2732,height:2732,channels:4,background:'#fbfaf7'}}).composite([{input:mark,gravity:'center'}]).png().toBuffer());
-              fs.writeFileSync('assets/splash-dark.png',await sharp({create:{width:2732,height:2732,channels:4,background:'#161512'}}).composite([{input:mark,gravity:'center'}]).png().toBuffer());
-              console.log('icon + splash generated');
-            })().catch(e=>{console.error(e);process.exit(1)});
-            NODE
+            node -e "const sharp=require('sharp'),fs=require('fs');const svg=fs.readFileSync('assets/logo.svg');const R=n=>sharp(Buffer.from(svg),{density:384}).resize(n,n,{fit:'contain',background:{r:0,g:0,b:0,alpha:0}}).png();(async()=>{fs.writeFileSync('assets/icon-only.png',await R(1024).toBuffer());const fg=await R(660).toBuffer();fs.writeFileSync('assets/icon-foreground.png',await sharp({create:{width:1024,height:1024,channels:4,background:{r:0,g:0,b:0,alpha:0}}}).composite([{input:fg,gravity:'center'}]).png().toBuffer());fs.writeFileSync('assets/icon-background.png',await sharp({create:{width:1024,height:1024,channels:4,background:'#fbfaf7'}}).png().toBuffer());const m=await R(760).toBuffer();fs.writeFileSync('assets/splash.png',await sharp({create:{width:2732,height:2732,channels:4,background:'#fbfaf7'}}).composite([{input:m,gravity:'center'}]).png().toBuffer());fs.writeFileSync('assets/splash-dark.png',await sharp({create:{width:2732,height:2732,channels:4,background:'#161512'}}).composite([{input:m,gravity:'center'}]).png().toBuffer());console.log('icons generated')})().catch(e=>{console.error(e);process.exit(1)})"
             npx capacitor-assets generate --android
           else
             echo "assets/logo.svg not found - keeping default icon"
