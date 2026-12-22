@@ -2539,5 +2539,162 @@ function init(){
 }
 init();
 </script>
+<!-- INKWELL UPGRADE: paste all of this just above </body> -->
+<style>
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,#body-input,#body-input *,.read-preview,.read-preview *,.diag,.diag *,.file-list{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+body.read-mode #body-input{-webkit-user-select:text}
+img,svg{-webkit-user-drag:none}
+.note-row.picked{background:var(--acc-soft);outline:2px solid var(--acc-line);outline-offset:-2px}
+body.picking .grip,body.picking .trash-acts,body.picking #fab{display:none}
+#pick-bar{display:none;gap:4px;padding:8px 8px calc(8px + var(--sab));border-top:1px solid var(--line);background:var(--bar);flex:none;flex-wrap:wrap}
+body.picking #pick-bar{display:flex}
+body.picking .side-foot{display:none}
+#pick-bar .btn{flex:1;padding:0 6px}
+#pick-count{width:100%;text-align:center;font-size:12px;font-weight:800;color:var(--mut)}
+</style>
+<script>
+(()=>{
+const COLORS=['#e2593f','#e0a02c','#4fa06a','#3d8fb5','#7a6fc4','#c4569b'];
+const picked=new Set();let on=false,wasTrash=false,timer=0,skip=false,sx=0,sy=0;
+const colors=()=>state.settings.noteColors||(state.settings.noteColors={});
+const inTrash=()=>state.ui.folder==='trash';
+const list=$('note-list');
+const bar=document.createElement('div');bar.id='pick-bar';$('side').appendChild(bar);
+const selBtn=document.createElement('button');selBtn.className='mini-select';selBtn.dataset.action='pick-start';selBtn.textContent='Select';
+document.querySelector('.list-tools').appendChild(selBtn);
+
+function paint(){
+  if(on&&wasTrash!==inTrash()){on=false;picked.clear()}
+  document.body.classList.toggle('picking',on);
+  list.querySelectorAll('.note-row').forEach(r=>{
+    r.classList.toggle('picked',picked.has(r.dataset.id));
+    const c=colors()[r.dataset.id];r.style.borderLeft=c?'4px solid '+c:'';
+  });
+  const b=(a,l,x)=>'<button class="btn sm'+(x||'')+'" data-action="'+a+'">'+l+'</button>';
+  bar.innerHTML='<span id="pick-count">'+picked.size+' selected</span>'+b('pick-all','All')+
+    (inTrash()?b('pick-restore','Restore')+b('pick-purge','Delete forever',' danger')
+      :b('pick-label','Label')+b('pick-color','Color')+b('pick-move','Move')+b('pick-trash','Trash',' danger'))+b('pick-end','Done');
+}
+const oldRender=renderList;
+renderList=function(a){oldRender(a);paint()};
+function start(){on=true;wasTrash=inTrash();paint()}
+function end(){on=false;picked.clear();paint()}
+function toggle(id){picked.has(id)?picked.delete(id):picked.add(id);paint()}
+
+list.addEventListener('pointerdown',e=>{
+  skip=false;clearTimeout(timer);
+  const row=e.target.closest('.note-row');
+  if(!row||e.target.closest('[data-grip],button'))return;
+  sx=e.clientX;sy=e.clientY;
+  timer=setTimeout(()=>{skip=true;buzz(15);if(!on)start();toggle(row.dataset.id)},450);
+});
+list.addEventListener('pointermove',e=>{if(Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>10)clearTimeout(timer)});
+['pointerup','pointercancel','scroll'].forEach(v=>list.addEventListener(v,()=>clearTimeout(timer)));
+list.addEventListener('contextmenu',e=>e.preventDefault());
+list.addEventListener('click',e=>{
+  const row=e.target.closest('.note-row');
+  if(!row||(!on&&!skip))return;
+  e.stopPropagation();
+  if(skip){skip=false;return}
+  toggle(row.dataset.id);
+},true);
+
+function chosen(){
+  const ids=[...list.querySelectorAll('.note-row')].map(r=>r.dataset.id).filter(id=>picked.has(id));
+  if(!ids.length)toast('Select something first.');
+  return ids;
+}
+function done(msg,undo){chipSig='';persist();end();renderList(false);renderEditor();toast(msg,undo?{label:'Undo',fn:undo}:null,5000)}
+function menu(kind){if(chosen().length)pushLayer({kind:'sheet',type:'bulk',params:{kind}})}
+SHEETS.bulk=p=>{
+  const item=(v,l,c)=>'<button class="mi" data-action="pick-apply" data-v="'+esc(v)+'">'+(c?'<span class="sdot" style="background:'+c+'"></span>':'')+esc(l)+'</button>';
+  const body=p.kind==='label'?Object.keys(STATUS).map(k=>item(k,STATUS[k].label,'var('+STATUS[k].v+')'))
+    :p.kind==='color'?[item('','No color')].concat(COLORS.map((c,i)=>item(c,['Red','Yellow','Green','Blue','Purple','Pink'][i],c)))
+    :[item('','No folder')].concat(state.folders.map(f=>item(f.id,f.name)));
+  return{title:{label:'Change label',color:'Choose color',move:'Move to folder'}[p.kind],body:'<div class="menu-list">'+body.join('')+'</div>'};
+};
+
+Object.assign(actions,{
+'pick-start':()=>on?end():start(),
+'pick-end':end,
+'pick-all':()=>{list.querySelectorAll('.note-row').forEach(r=>picked.add(r.dataset.id));paint()},
+'pick-label':()=>menu('label'),
+'pick-color':()=>menu('color'),
+'pick-move':()=>menu('move'),
+'pick-apply':el=>{
+  const kind=layers[layers.length-1].params.kind,v=el.dataset.v,ids=chosen();
+  serializeNow();
+  ids.forEach(id=>{const n=note(id);if(!n)return;
+    if(kind==='color'){v?colors()[id]=v:delete colors()[id];return}
+    if(kind==='label')n.status=v;else n.folderId=v||null;
+    n.updatedAt=Date.now()});
+  requestClose();done('Updated '+ids.length+'.');
+},
+'pick-trash':()=>{
+  const ids=chosen();if(!ids.length)return;
+  serializeNow();
+  ids.forEach(id=>{const i=state.notes.findIndex(n=>n.id===id);if(i<0)return;
+    state.trash.unshift({note:state.notes.splice(i,1)[0],deletedAt:Date.now()})});
+  if(ids.includes(state.activeNoteId))state.activeNoteId=null;
+  done('Moved '+ids.length+' to Trash.',()=>{ids.forEach(id=>restoreFromTrash(id,true));renderEditor()});
+},
+'pick-restore':()=>{const ids=chosen();if(!ids.length)return;ids.forEach(id=>restoreFromTrash(id,true));done('Restored '+ids.length+'.')},
+'pick-purge':()=>{
+  const ids=chosen();if(!ids.length)return;
+  confirmDlg('Delete forever?',ids.length+' item(s) will be removed permanently.','Delete forever',()=>{
+    state.trash=state.trash.filter(t=>!ids.includes(t.note.id));
+    ids.forEach(id=>delete colors()[id]);done('Deleted.')});
+},
+
+/* FIX: Save character and Detect buttons had no code */
+'ce-save':el=>{
+  const top=layers[layers.length-1];if(!top||top.type!=='castEdit')return;
+  const val=id=>($(id).value||'').trim(),name=val('ce-name');
+  if(!name){toast('Give the character a name.');return}
+  const i=state.cast.findIndex(x=>x.id===el.dataset.id),old=i>-1?state.cast[i]:null,traits={};
+  document.querySelectorAll('#sheet [data-trait]').forEach(t=>traits[t.dataset.trait]=t.value.trim());
+  const c=normalizeCast(Object.assign({},old||{id:uid(),createdAt:Date.now(),map:null},{
+    name,status:val('ce-status'),role:val('ce-role'),aliases:val('ce-alias').split(',').map(a=>a.trim()).filter(Boolean),
+    color:top.params.color,img:top.params.img||'',traits,wants:val('ce-wants'),fears:val('ce-fears'),secrets:val('ce-secrets'),
+    notes:val('ce-notes'),firstNoteId:val('ce-first'),firstText:val('ce-firsttext'),updatedAt:Date.now()}));
+  if(old)state.cast[i]=c;else state.cast.push(c);
+  imgDirty=true;
+  if(!trySave()){if(old)state.cast[i]=old;else state.cast.pop();return}
+  persist();renderList(false);requestClose();toast(c.name+' saved.');
+},
+'cast-detect':()=>{
+  const c={name:$('ce-name').value,aliases:$('ce-alias').value.split(',')};
+  const hit=state.notes.slice().sort((a,b)=>a.createdAt-b.createdAt).find(n=>tokenHits(c,mdPlain(n.body)).length);
+  if(!hit){toast('No note mentions this name yet.');return}
+  $('ce-first').value=hit.id;toast('Found it.');
+}
+});
+
+/* FIX: imported portraits are now saved */
+const oldOk=actions['confirm-ok'];
+actions['confirm-ok']=(el,e)=>{imgDirty=true;oldOk(el,e)};
+
+/* FIX: closing quickly could bring back an older cast or trash */
+const oldPersist=persist;
+persist=function(){state.ui.savedAt=Date.now();oldPersist()};
+const oldAdopt=adoptFolder;
+adoptFolder=async function(meta){
+  const t=meta.ui&&meta.ui.savedAt;
+  if(store.kind==='cap'&&!firstRun&&t&&state.ui.savedAt>t&&meta.notes.some(n=>note(n.id))){
+    meta.cast=clone(state.cast);meta.rels=clone(state.rels);meta.trash=clone(state.trash);
+    const gone=new Set(state.trash.map(x=>x.note.id));
+    meta.notes=meta.notes.filter(n=>!gone.has(n.id));
+  }
+  state.settings.noteColors=Object.assign({},meta.settings&&meta.settings.noteColors,colors());
+  await oldAdopt(meta);
+};
+
+/* Android back button leaves selection mode */
+const oldBack=handleBack;
+handleBack=function(){if(on&&!layers.length){end();return}oldBack()};
+renderList(false);
+})();
+</script>
 </body>
 </html>
